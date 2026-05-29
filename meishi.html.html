@@ -68,7 +68,6 @@ dialog[open]{display:block}
 </div>
 
 <div id="app" class="hidden">
-  <!-- 保存完了 -->
   <dialog id="dlgSave" class="app-dialog rounded-2xl shadow-2xl bg-white dark:bg-slate-800 w-80 max-w-[90vw]">
     <div class="p-7 text-center">
       <div class="text-4xl mb-3">✅</div>
@@ -77,7 +76,6 @@ dialog[open]{display:block}
       <button id="dlgSaveOk" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl transition">OK</button>
     </div>
   </dialog>
-  <!-- 削除確認 -->
   <dialog id="dlgConfirm" class="app-dialog rounded-2xl shadow-2xl bg-white dark:bg-slate-800 w-80 max-w-[90vw]">
     <div class="p-7 text-center">
       <div class="text-4xl mb-3">🗑️</div>
@@ -89,7 +87,6 @@ dialog[open]{display:block}
       </div>
     </div>
   </dialog>
-  <!-- 削除完了 -->
   <dialog id="dlgDeleted" class="app-dialog rounded-2xl shadow-2xl bg-white dark:bg-slate-800 w-80 max-w-[90vw]">
     <div class="p-7 text-center">
       <div class="text-4xl mb-3">🗑️</div>
@@ -98,7 +95,6 @@ dialog[open]{display:block}
       <button id="dlgDeletedOk" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl transition">OK</button>
     </div>
   </dialog>
-  <!-- 編集完了 -->
   <dialog id="dlgEdit" class="app-dialog rounded-2xl shadow-2xl bg-white dark:bg-slate-800 w-80 max-w-[90vw]">
     <div class="p-7 text-center">
       <div class="text-4xl mb-3">✏️</div>
@@ -107,35 +103,29 @@ dialog[open]{display:block}
       <button id="dlgEditOk" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl transition">OK</button>
     </div>
   </dialog>
-  <!-- ★ CSVインポート確認ダイアログ -->
   <dialog id="dlgImport" class="app-dialog rounded-2xl shadow-2xl bg-white dark:bg-slate-800 w-80 max-w-[90vw]">
     <div class="p-7 text-center">
       <div class="text-4xl mb-3">📥</div>
       <div class="text-base font-bold text-slate-800 dark:text-white mb-2">CSVインポート</div>
       <div id="dlgImportMsg" class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-5 whitespace-pre-line"></div>
       <div class="flex flex-col gap-3">
-        <button id="dlgImportAdd" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
-          <i class="fa-solid fa-plus"></i> 既存データに追加
-        </button>
-        <button id="dlgImportReplace" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
-          <i class="fa-solid fa-arrows-rotate"></i> 既存データを置き換え
-        </button>
-        <button id="dlgImportCancel" class="w-full bg-white dark:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 font-bold py-3 rounded-xl transition">
-          キャンセル
-        </button>
+        <button id="dlgImportAdd" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fa-solid fa-plus"></i> 既存データに追加</button>
+        <button id="dlgImportReplace" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fa-solid fa-arrows-rotate"></i> 既存データを置き換え</button>
+        <button id="dlgImportCancel" class="w-full bg-white dark:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 font-bold py-3 rounded-xl transition">キャンセル</button>
       </div>
     </div>
   </dialog>
 
-  <header class="sticky top-0 z-50 h-14 flex items-center gap-3 px-4 text-white shadow-lg" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6)">
-    <span class="text-2xl">💼</span>
-    <h1 class="font-bold text-base flex-1">名刺マネージャー</h1>
-    <span id="badge" class="bg-white/20 rounded-full px-3 py-0.5 text-xs font-semibold">0 件</span>
-    <button id="themeBtn" class="bg-white/15 border border-white/30 rounded-full px-3 py-1.5 text-xs font-bold hover:bg-white/25 transition">
-      <i class="fa-solid fa-moon mr-1"></i>ダーク
+  <!-- ★ ヘッダー：スマホではみ出さないよう修正済み -->
+  <header class="sticky top-0 z-50 h-14 flex items-center gap-2 px-3 text-white shadow-lg" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6)">
+    <span class="text-xl flex-shrink-0">💼</span>
+    <h1 class="font-bold text-sm flex-1 min-w-0 truncate">名刺マネージャー</h1>
+    <span id="badge" class="bg-white/20 rounded-full px-2 py-0.5 text-xs font-semibold flex-shrink-0">0 件</span>
+    <button id="themeBtn" class="bg-white/15 border border-white/30 rounded-full px-2 py-1.5 text-xs font-bold hover:bg-white/25 transition flex-shrink-0 whitespace-nowrap">
+      <i class="fa-solid fa-moon mr-1"></i><span class="hidden sm:inline">ダーク</span><span class="sm:hidden">🌙</span>
     </button>
-    <button id="logoutBtn" class="bg-white/15 border border-white/30 rounded-full px-3 py-1.5 text-xs font-bold hover:bg-white/25 transition">
-      <i class="fa-solid fa-right-from-bracket mr-1"></i>ログアウト
+    <button id="logoutBtn" class="bg-white/15 border border-white/30 rounded-full px-2 py-1.5 text-xs font-bold hover:bg-white/25 transition flex-shrink-0 whitespace-nowrap">
+      <i class="fa-solid fa-right-from-bracket mr-1"></i><span class="hidden sm:inline">ログアウト</span><span class="sm:hidden">出</span>
     </button>
   </header>
 
@@ -225,27 +215,41 @@ dialog[open]{display:block}
       </div>
       <button id="btnFlat" class="bg-brand-500 text-white border-2 border-brand-500 px-4 py-3 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-list mr-1"></i>一覧</button>
       <button id="btnFolder" class="bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 px-4 py-3 rounded-xl font-bold text-sm transition hover:border-brand-400"><i class="fa-solid fa-folder mr-1"></i>会社別</button>
-      <!-- ★ CSV操作ボタン群 -->
       <button id="btnCsv" class="bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 px-4 py-3 rounded-xl font-bold text-sm transition hover:bg-slate-50 dark:hover:bg-slate-700"><i class="fa-solid fa-file-arrow-down mr-1"></i>CSV出力</button>
       <button id="btnCsvImport" class="bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-700 text-green-700 dark:text-green-400 px-4 py-3 rounded-xl font-bold text-sm transition hover:bg-green-100"><i class="fa-solid fa-file-arrow-up mr-1"></i>CSV取込</button>
       <input type="file" id="csvFileInput" accept=".csv" class="hidden"/>
       <button id="btnDupCheck" class="bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-400 px-4 py-3 rounded-xl font-bold text-sm transition hover:bg-amber-100"><i class="fa-solid fa-copy mr-1"></i>重複</button>
     </div>
 
-    <!-- ★ CSV同期ガイドパネル -->
+    <!-- ★ 会社フィルターパネル -->
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-2xl p-4 mb-4 shadow">
+      <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200"><i class="fa-solid fa-filter mr-1 text-brand-400"></i>会社フィルター（複数選択可）</h3>
+        <div class="flex gap-2 flex-wrap">
+          <button id="btnFilterAll" class="bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-700 text-brand-600 dark:text-brand-400 text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-brand-100 transition">全選択</button>
+          <button id="btnFilterNone" class="bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">全解除</button>
+          <button id="btnFilteredCsv" class="bg-green-500 hover:bg-green-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1"><i class="fa-solid fa-file-arrow-down"></i>選択会社をCSV出力</button>
+        </div>
+      </div>
+      <div id="companyFilterList" class="flex flex-wrap gap-2">
+        <span class="text-xs text-slate-400">名刺を登録すると会社名が表示されます</span>
+      </div>
+    </div>
+
+    <!-- CSV同期ガイド -->
     <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-2xl p-4 mb-4">
       <h3 class="text-sm font-bold text-blue-700 dark:text-blue-400 mb-2"><i class="fa-solid fa-arrows-rotate mr-1"></i>PC↔スマホ 同期方法</h3>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-blue-600 dark:text-blue-300">
         <div class="bg-white dark:bg-slate-800 rounded-xl p-3">
           <p class="font-bold mb-1"><i class="fa-solid fa-desktop mr-1"></i>PCからスマホへ</p>
           <p>① PCで「CSV出力」→ ファイル保存</p>
-          <p>② LINEやメールでスマホに送信</p>
+          <p>② Googleドライブ等でスマホに転送</p>
           <p>③ スマホで「CSV取込」→「追加」選択</p>
         </div>
         <div class="bg-white dark:bg-slate-800 rounded-xl p-3">
           <p class="font-bold mb-1"><i class="fa-solid fa-mobile-screen mr-1"></i>スマホからPCへ</p>
           <p>① スマホで「CSV出力」→ ファイル保存</p>
-          <p>② LINEやメールでPCに送信</p>
+          <p>② Googleドライブ等でPCに転送</p>
           <p>③ PCで「CSV取込」→「追加」選択</p>
         </div>
       </div>
@@ -278,7 +282,6 @@ dialog[open]{display:block}
     </div>
   </div>
 
-  <!-- 名刺詳細モーダル -->
   <div id="detailModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5">
     <div id="detailBox" class="bg-white dark:bg-slate-800 w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl shadow-2xl animate__animated animate__slideInUp sm:animate__fadeIn">
       <div class="sticky top-0 bg-white dark:bg-slate-800 flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-700 rounded-t-3xl sm:rounded-t-2xl z-10">
@@ -301,7 +304,6 @@ dialog[open]{display:block}
     </div>
   </div>
 
-  <!-- 編集モーダル -->
   <div id="editModal" class="hidden fixed inset-0 bg-black/60 z-40 flex items-end sm:items-center justify-center p-0 sm:p-5">
     <div class="bg-white dark:bg-slate-800 w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl shadow-2xl animate__animated animate__slideInUp sm:animate__fadeIn">
       <div class="sticky top-0 bg-white dark:bg-slate-800 flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-700 z-10">
@@ -362,15 +364,15 @@ function handleLogout(){
   initLoginScreen();document.getElementById('loginPw').value='';document.getElementById('loginErr').classList.add('hidden');
 }
 
-// ダイアログ
 function openSaveDialog(msg,cb){var dlg=document.getElementById('dlgSave');document.getElementById('dlgSaveMsg').textContent=msg;var b=document.getElementById('dlgSaveOk'),nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);nb.addEventListener('click',function(){dlg.close();if(cb)cb();});if(dlg.open)dlg.close();dlg.showModal();}
 function openConfirmDialog(msg,okCb){var dlg=document.getElementById('dlgConfirm');document.getElementById('dlgConfirmMsg').textContent=msg;var oB=document.getElementById('dlgConfirmOk'),cB=document.getElementById('dlgConfirmCancel'),nO=oB.cloneNode(true),nC=cB.cloneNode(true);oB.parentNode.replaceChild(nO,oB);cB.parentNode.replaceChild(nC,cB);nO.addEventListener('click',function(){dlg.close();okCb();});nC.addEventListener('click',function(){dlg.close();});if(dlg.open)dlg.close();dlg.showModal();}
 function openDeletedDialog(msg){var dlg=document.getElementById('dlgDeleted');document.getElementById('dlgDeletedMsg').textContent=msg;var b=document.getElementById('dlgDeletedOk'),nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);nb.addEventListener('click',function(){dlg.close();});if(dlg.open)dlg.close();dlg.showModal();}
 function openEditDialog(msg){var dlg=document.getElementById('dlgEdit');document.getElementById('dlgEditMsg').textContent=msg;var b=document.getElementById('dlgEditOk'),nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);nb.addEventListener('click',function(){dlg.close();});if(dlg.open)dlg.close();dlg.showModal();}
 
-// 状態
 var STORE='meishi_v18',TKEY='meishi_theme';
 var cards=[],editId=null,currentImg=null,selToken=null,viewMode='flat',detailId=null;
+var selectedCompanies=new Set();
+
 function loadCards(){try{cards=JSON.parse(localStorage.getItem(STORE)||'[]');}catch(e){cards=[];}}
 function saveCards(){localStorage.setItem(STORE,JSON.stringify(cards));updateBadge();updateDL();}
 function updateBadge(){document.getElementById('badge').textContent=cards.length+' 件';}
@@ -378,12 +380,10 @@ function gv(id){var el=document.getElementById(id);return el?(el.value||'').trim
 function sv(id,val){var el=document.getElementById(id);if(el)el.value=val||'';}
 function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
-// テーマ
 function initTheme(){var s=localStorage.getItem(TKEY);var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches;applyTheme(s||(d?'dark':'light'));}
-function applyTheme(t){document.documentElement.classList.toggle('dark',t==='dark');var btn=document.getElementById('themeBtn');if(btn)btn.innerHTML=t==='dark'?'<i class="fa-solid fa-sun mr-1"></i>ライト':'<i class="fa-solid fa-moon mr-1"></i>ダーク';localStorage.setItem(TKEY,t);}
+function applyTheme(t){document.documentElement.classList.toggle('dark',t==='dark');var btn=document.getElementById('themeBtn');if(btn)btn.innerHTML=t==='dark'?'<i class="fa-solid fa-sun mr-1"></i><span class="hidden sm:inline">ライト</span><span class="sm:hidden">☀️</span>':'<i class="fa-solid fa-moon mr-1"></i><span class="hidden sm:inline">ダーク</span><span class="sm:hidden">🌙</span>';localStorage.setItem(TKEY,t);}
 function toggleTheme(){applyTheme(document.documentElement.classList.contains('dark')?'light':'dark');}
 
-// datalist
 function updateDL(){
   fillDL('dl_company',[...new Set(cards.map(function(c){return c.company;}).filter(Boolean))].sort());
   fillDL('dl_name',[...new Set(cards.map(function(c){return c.name;}).filter(Boolean))].sort());
@@ -394,7 +394,6 @@ function updateDL(){
 }
 function fillDL(id,vals){var dl=document.getElementById(id);if(!dl)return;dl.innerHTML='';vals.forEach(function(v){var o=document.createElement('option');o.value=v;dl.appendChild(o);});}
 
-// タブ
 function showTab(tabId){
   document.querySelectorAll('.pg').forEach(function(p){p.classList.add('hidden');p.classList.remove('block');});
   document.querySelectorAll('.bnBtn').forEach(function(b){b.classList.remove('text-brand-500');b.classList.add('text-slate-400','dark:text-slate-500');});
@@ -546,29 +545,31 @@ function resetUpload(){
   ['f_name','f_company','f_dept','f_title','f_email','f_phone','f_mobile','f_fax','f_addr','f_web','f_tag','f_memo'].forEach(function(id){sv(id,'');});
 }
 
-// ★ CSVエクスポート（画像なし・テキスト情報のみ）
+// CSVエクスポート（全件）
 function exportCSV(){
   if(!cards.length){showMsg('名刺データがまだ登録されていません。','warn');return;}
-  var H=['氏名','会社名','部署','役職','メール','電話','携帯','FAX','住所','Web','タグ','メモ','登録日','更新日','ID'];
-  var rows=cards.map(function(c){
-    return[
-      c.name,c.company,c.dept,c.title,c.email,c.phone,c.mobile,c.fax,c.addr,c.web,c.tag,c.memo,
-      c.created?c.created.slice(0,10):'',
-      c.updated?c.updated.slice(0,10):'',
-      String(c.id)
-    ].map(function(v){return'"'+(v||'').replace(/"/g,'""')+'"';});
-  });
-  var csv='\uFEFF'+[H.join(',')].concat(rows.map(function(r){return r.join(',');})).join('\r\n');
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  a.download='名刺リスト_'+new Date().toISOString().slice(0,10)+'.csv';
-  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);
+  downloadCSV(cards,'名刺リスト_全件_'+new Date().toISOString().slice(0,10)+'.csv');
   showMsg('✅ CSVを出力しました（'+cards.length+'件）','ok');
 }
 
-// ★ CSVインポート
-var pendingImportCards = [];
+// CSVエクスポート共通処理
+function downloadCSV(data,filename){
+  var H=['氏名','会社名','部署','役職','メール','電話','携帯','FAX','住所','Web','タグ','メモ','登録日','更新日','ID'];
+  var rows=data.map(function(c){return[c.name,c.company,c.dept,c.title,c.email,c.phone,c.mobile,c.fax,c.addr,c.web,c.tag,c.memo,c.created?c.created.slice(0,10):'',c.updated?c.updated.slice(0,10):'',String(c.id)].map(function(v){return'"'+(v||'').replace(/"/g,'""')+'"';});});
+  var csv='\uFEFF'+[H.join(',')].concat(rows.map(function(r){return r.join(',');})).join('\r\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);
+}
 
+// 選択会社のみCSV出力
+function exportFilteredCsv(){
+  var filtered=cards.filter(function(c){var key=(c.company||'').trim()||'__none__';return selectedCompanies.has(key);});
+  if(!filtered.length){showMsg('選択された会社の名刺データがありません。','warn');return;}
+  downloadCSV(filtered,'名刺リスト_選択会社_'+new Date().toISOString().slice(0,10)+'.csv');
+  showMsg('✅ 選択会社のCSVを出力しました（'+filtered.length+'件）','ok');
+}
+
+// CSVインポート
+var pendingImportCards=[];
 function initCsvImport(){
   var fileInput=document.getElementById('csvFileInput');
   document.getElementById('btnCsvImport').addEventListener('click',function(){fileInput.click();});
@@ -580,103 +581,45 @@ function initCsvImport(){
         var imported=parseCSV(e.target.result);
         if(!imported.length){showMsg('CSVにインポート可能なデータがありませんでした。','warn');fileInput.value='';return;}
         pendingImportCards=imported;
-        // インポート確認ダイアログを表示
         var dlg=document.getElementById('dlgImport');
-        document.getElementById('dlgImportMsg').textContent=
-          'CSVから '+imported.length+' 件のデータを読み込みました。\nどの方法でインポートしますか？';
-        var addBtn=document.getElementById('dlgImportAdd');
-        var repBtn=document.getElementById('dlgImportReplace');
-        var canBtn=document.getElementById('dlgImportCancel');
+        document.getElementById('dlgImportMsg').textContent='CSVから '+imported.length+' 件のデータを読み込みました。\nどの方法でインポートしますか？';
+        var addBtn=document.getElementById('dlgImportAdd'),repBtn=document.getElementById('dlgImportReplace'),canBtn=document.getElementById('dlgImportCancel');
         var nA=addBtn.cloneNode(true),nR=repBtn.cloneNode(true),nC=canBtn.cloneNode(true);
         addBtn.parentNode.replaceChild(nA,addBtn);repBtn.parentNode.replaceChild(nR,repBtn);canBtn.parentNode.replaceChild(nC,canBtn);
-        nA.addEventListener('click',function(){dlg.close();doImport('add');});
-        nR.addEventListener('click',function(){dlg.close();doImport('replace');});
-        nC.addEventListener('click',function(){dlg.close();pendingImportCards=[];fileInput.value='';});
+        nA.addEventListener('click',function(){dlg.close();doImport('add');});nR.addEventListener('click',function(){dlg.close();doImport('replace');});nC.addEventListener('click',function(){dlg.close();pendingImportCards=[];fileInput.value='';});
         if(dlg.open)dlg.close();dlg.showModal();
-      }catch(err){
-        showMsg('CSVの読み込みに失敗しました: '+err.message,'err');
-      }
+      }catch(err){showMsg('CSVの読み込みに失敗しました: '+err.message,'err');}
       fileInput.value='';
-    };
-    // BOM付きUTF-8対応
-    reader.readAsText(fileInput.files[0],'UTF-8');
+    };reader.readAsText(fileInput.files[0],'UTF-8');
   });
 }
-
-// CSVパース（BOM除去・ダブルクォート対応）
 function parseCSV(text){
-  // BOM除去
   text=text.replace(/^\uFEFF/,'');
   var lines=text.split(/\r?\n/).filter(function(l){return l.trim().length>0;});
   if(lines.length<2)return[];
-  var headers=parseCsvLine(lines[0]);
-  var idx={};
+  var headers=parseCsvLine(lines[0]),idx={};
   headers.forEach(function(h,i){idx[h.trim()]=i;});
-
   var result=[];
   for(var i=1;i<lines.length;i++){
-    var cols=parseCsvLine(lines[i]);
-    if(cols.length<2)continue;
+    var cols=parseCsvLine(lines[i]);if(cols.length<2)continue;
     function col(name){return(cols[idx[name]]||'').trim();}
-    var card={
-      id: col('ID') ? Number(col('ID')) : Date.now()+i,
-      img: null,
-      name:    col('氏名'),
-      company: col('会社名'),
-      dept:    col('部署'),
-      title:   col('役職'),
-      email:   col('メール'),
-      phone:   col('電話'),
-      mobile:  col('携帯'),
-      fax:     col('FAX'),
-      addr:    col('住所'),
-      web:     col('Web'),
-      tag:     col('タグ'),
-      memo:    col('メモ'),
-      rawText: '',
-      created: col('登録日') ? col('登録日')+'T00:00:00.000Z' : new Date().toISOString(),
-      updated: col('更新日') ? col('更新日')+'T00:00:00.000Z' : undefined
-    };
-    // 最低1フィールドある行のみ取り込む
-    if(card.name||card.company||card.email||card.phone){
-      result.push(card);
-    }
+    var card={id:col('ID')?Number(col('ID')):Date.now()+i,img:null,name:col('氏名'),company:col('会社名'),dept:col('部署'),title:col('役職'),email:col('メール'),phone:col('電話'),mobile:col('携帯'),fax:col('FAX'),addr:col('住所'),web:col('Web'),tag:col('タグ'),memo:col('メモ'),rawText:'',created:col('登録日')?col('登録日')+'T00:00:00.000Z':new Date().toISOString(),updated:col('更新日')?col('更新日')+'T00:00:00.000Z':undefined};
+    if(card.name||card.company||card.email||card.phone)result.push(card);
   }
   return result;
 }
-
-// CSV1行パース（ダブルクォート内のカンマ対応）
 function parseCsvLine(line){
   var result=[],cur='',inQ=false;
-  for(var i=0;i<line.length;i++){
-    var ch=line[i];
-    if(ch==='"'){
-      if(inQ&&line[i+1]==='"'){cur+='"';i++;}
-      else{inQ=!inQ;}
-    }else if(ch===','&&!inQ){result.push(cur);cur='';}
-    else{cur+=ch;}
-  }
-  result.push(cur);
-  return result;
+  for(var i=0;i<line.length;i++){var ch=line[i];if(ch==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else{inQ=!inQ;}}else if(ch===','&&!inQ){result.push(cur);cur='';}else{cur+=ch;}}
+  result.push(cur);return result;
 }
-
 function doImport(mode){
   if(!pendingImportCards.length)return;
-  if(mode==='replace'){
-    // 全置換
-    cards=pendingImportCards.slice();
-  }else{
-    // 追加（IDが重複する場合はスキップ）
-    var existIds=new Set(cards.map(function(c){return String(c.id);}));
-    var added=0;
-    pendingImportCards.forEach(function(c){
-      if(!existIds.has(String(c.id))){cards.push(c);added++;}
-    });
-    if(!added){showMsg('インポートするデータはすべて既に登録済みでした。','warn');pendingImportCards=[];return;}
-  }
+  if(mode==='replace'){cards=pendingImportCards.slice();}
+  else{var existIds=new Set(cards.map(function(c){return String(c.id);}));var added=0;pendingImportCards.forEach(function(c){if(!existIds.has(String(c.id))){cards.push(c);added++;}});if(!added){showMsg('インポートするデータはすべて既に登録済みでした。','warn');pendingImportCards=[];return;}}
   try{saveCards();}catch(e){showMsg('インポート保存失敗: '+e.message,'err');return;}
   var modeLabel=mode==='replace'?'置き換え':'追加';
-  renderList();
+  selectedCompanies=new Set();renderList();
   openSaveDialog('CSVインポート完了（'+modeLabel+'）\n登録件数：'+cards.length+'件',null);
   pendingImportCards=[];
 }
@@ -706,6 +649,29 @@ function openDetail(id){
 function closeDetail(){document.getElementById('detailModal').classList.add('hidden');detailId=null;}
 </script>
 <script>
+// ★ 会社フィルター
+function buildCompanyFilter(){
+  var panel=document.getElementById('companyFilterList');
+  var companies=[...new Set(cards.map(function(c){return(c.company||'').trim();}).filter(Boolean))].sort(function(a,b){return a.localeCompare(b,'ja');});
+  var hasNoCompany=cards.some(function(c){return!(c.company||'').trim();});
+  if(hasNoCompany)companies.push('__none__');
+  panel.innerHTML='';
+  if(!companies.length){panel.innerHTML='<span class="text-xs text-slate-400">名刺を登録すると会社名が表示されます</span>';selectedCompanies=new Set();return;}
+  if(selectedCompanies.size===0)companies.forEach(function(c){selectedCompanies.add(c);});
+  companies.forEach(function(company){
+    var label=company==='__none__'?'（会社名なし）':company;
+    var isSelected=selectedCompanies.has(company);
+    var btn=document.createElement('button');
+    btn.className=isSelected?'flex items-center gap-1 bg-brand-500 text-white border-2 border-brand-500 text-xs font-bold px-3 py-1.5 rounded-full transition':'flex items-center gap-1 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-2 border-slate-200 dark:border-slate-600 text-xs font-bold px-3 py-1.5 rounded-full transition hover:border-brand-400';
+    btn.innerHTML=(isSelected?'<i class="fa-solid fa-check text-xs"></i> ':'')+esc(label);
+    btn.addEventListener('click',function(){
+      if(selectedCompanies.has(company))selectedCompanies.delete(company);else selectedCompanies.add(company);
+      buildCompanyFilter();renderList();
+    });
+    panel.appendChild(btn);
+  });
+}
+
 function cardInnerHtml(c){
   var tags=c.tag?c.tag.split(',').map(function(t){return'<span class="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-semibold px-2 py-0.5 rounded-full">'+esc(t.trim())+'</span>';}).join(''):'';
   var ih=c.img?'<img class="w-20 h-12 object-cover rounded-lg border border-slate-200 dark:border-slate-600 flex-shrink-0" src="'+c.img+'" alt="名刺"/>':'<div class="w-20 h-12 bg-slate-100 dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600 flex-shrink-0 flex items-center justify-center text-2xl">💼</div>';
@@ -716,8 +682,7 @@ function cardInnerHtml(c){
       '<div class="flex gap-2 flex-wrap items-center text-xs text-slate-400">'+
         (c.email?'<span><i class="fa-solid fa-envelope mr-1"></i>'+esc(c.email)+'</span>':'')+
         (c.phone?'<span><i class="fa-solid fa-phone mr-1"></i>'+esc(c.phone)+'</span>':'')+
-        (c.mobile?'<span><i class="fa-solid fa-mobile-screen mr-1"></i>'+esc(c.mobile)+'</span>':'')+
-        tags+
+        (c.mobile?'<span><i class="fa-solid fa-mobile-screen mr-1"></i>'+esc(c.mobile)+'</span>':'')+tags+
       '</div>'+
     '</div>'+
     '<div class="flex gap-2 flex-shrink-0">'+
@@ -725,19 +690,20 @@ function cardInnerHtml(c){
       '<button class="bg-red-500 hover:bg-red-600 text-white text-sm font-bold px-3 py-2 rounded-xl transition" data-delid="'+c.id+'"><i class="fa-solid fa-trash"></i></button>'+
     '</div>';
 }
+
 function renderFlat(hits){
   var list=document.getElementById('cardList');list.innerHTML='';
   hits.forEach(function(c){
-    var d=document.createElement('div');
-    d.className='bg-white dark:bg-slate-800 rounded-2xl p-4 shadow hover:shadow-md transition cursor-pointer flex gap-3 items-start animate__animated animate__fadeIn';
+    var d=document.createElement('div');d.className='bg-white dark:bg-slate-800 rounded-2xl p-4 shadow hover:shadow-md transition cursor-pointer flex gap-3 items-start animate__animated animate__fadeIn';
     d.innerHTML=cardInnerHtml(c);
     d.addEventListener('click',function(e){if(e.target.closest('[data-editid]')||e.target.closest('[data-delid]'))return;openDetail(c.id);});
-    var editBtn=d.querySelector('[data-editid]');var delBtn=d.querySelector('[data-delid]');
+    var editBtn=d.querySelector('[data-editid]'),delBtn=d.querySelector('[data-delid]');
     if(editBtn)editBtn.addEventListener('click',function(e){e.stopPropagation();openEdit(editBtn.getAttribute('data-editid'));});
     if(delBtn) delBtn.addEventListener('click',function(e){e.stopPropagation();deleteCard(delBtn.getAttribute('data-delid'));});
     list.appendChild(d);
   });
 }
+
 function renderFolder(hits){
   var fl=document.getElementById('folderList');fl.innerHTML='';
   var groups={};
@@ -755,7 +721,7 @@ function renderFolder(hits){
       var fc=document.createElement('div');fc.className='flex gap-3 items-start px-4 py-3 border-b border-slate-50 dark:border-slate-700 last:border-b-0 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition';
       fc.innerHTML=cardInnerHtml(c);
       fc.addEventListener('click',function(e){if(e.target.closest('[data-editid]')||e.target.closest('[data-delid]'))return;openDetail(c.id);});
-      var editBtn=fc.querySelector('[data-editid]');var delBtn=fc.querySelector('[data-delid]');
+      var editBtn=fc.querySelector('[data-editid]'),delBtn=fc.querySelector('[data-delid]');
       if(editBtn)editBtn.addEventListener('click',function(e){e.stopPropagation();openEdit(editBtn.getAttribute('data-editid'));});
       if(delBtn) delBtn.addEventListener('click',function(e){e.stopPropagation();deleteCard(delBtn.getAttribute('data-delid'));});
       body.appendChild(fc);
@@ -763,6 +729,7 @@ function renderFolder(hits){
     folder.appendChild(head);folder.appendChild(body);fl.appendChild(folder);
   });
 }
+
 function setView(mode){
   viewMode=mode;
   var flat=document.getElementById('btnFlat'),fold=document.getElementById('btnFolder');
@@ -770,14 +737,22 @@ function setView(mode){
   else{fold.className='bg-brand-500 text-white border-2 border-brand-500 px-4 py-3 rounded-xl font-bold text-sm transition';flat.className='bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 px-4 py-3 rounded-xl font-bold text-sm transition hover:border-brand-400';}
   renderList();
 }
+
 function renderList(){
+  buildCompanyFilter();
   var q=(document.getElementById('searchInput').value||'').toLowerCase();
   var empty=document.getElementById('emptyMsg');
-  var hits=cards.filter(function(c){if(!q)return true;return(c.name||'').toLowerCase().includes(q)||(c.company||'').toLowerCase().includes(q)||(c.email||'').toLowerCase().includes(q)||(c.phone||'').includes(q)||(c.tag||'').toLowerCase().includes(q)||(c.memo||'').toLowerCase().includes(q);});
+  var hits=cards.filter(function(c){
+    var key=(c.company||'').trim()||'__none__';
+    if(selectedCompanies.size>0&&!selectedCompanies.has(key))return false;
+    if(!q)return true;
+    return(c.name||'').toLowerCase().includes(q)||(c.company||'').toLowerCase().includes(q)||(c.email||'').toLowerCase().includes(q)||(c.phone||'').includes(q)||(c.tag||'').toLowerCase().includes(q)||(c.memo||'').toLowerCase().includes(q);
+  });
   empty.classList.toggle('hidden',hits.length>0);
   if(viewMode==='flat'){document.getElementById('cardList').classList.remove('hidden');document.getElementById('folderList').classList.add('hidden');renderFlat(hits);}
   else{document.getElementById('cardList').classList.add('hidden');document.getElementById('folderList').classList.remove('hidden');renderFolder(hits);}
 }
+
 function deleteCard(id){
   var c=cards.find(function(c){return String(c.id)===String(id);});
   var label=c?(c.name||c.company||'この名刺'):'この名刺';
@@ -822,7 +797,7 @@ function runDupCheck(){
       '<div class="flex gap-3 flex-wrap">'+
         '<div class="flex-1 min-w-32 bg-white dark:bg-slate-800 rounded-xl p-3 text-sm border border-slate-200 dark:border-slate-600"><div class="font-bold text-slate-800 dark:text-white mb-1">'+(esc(c1.name)||'（氏名なし）')+'</div><div class="text-slate-500 text-xs mb-2">'+(esc(c1.company)||'')+'</div><div class="flex gap-2"><button class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition" data-detailid="'+c1.id+'"><i class="fa-solid fa-eye mr-1"></i>詳細</button><button class="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition" data-delid="'+c1.id+'"><i class="fa-solid fa-trash mr-1"></i>削除</button></div></div>'+
         '<div class="flex items-center text-slate-400 text-lg flex-shrink-0">≈</div>'+
-        '<div class="flex-1 min-w-32 bg-white dark:bg-slate-800 rounded-xl p-3 text-sm border border-slate-200 dark:border-slate-600"><div class="font-bold text-slate-800 dark:text-white mb-1">'+(esc(c2.name)||'（氏名なし）')+'</div><div class="text-slate-500 text-xs mb-2">'+(esc(c2.company)||'')+'</div><div class="flex gap-2"><button class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition" data-detailid="'+c2.id+'"><i class="fa-solid fa-eye mr-1"></i>詳細</button><button class="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition" data-delid="'+c2.id+'"><i class="fa-solid fa-trash"></i>削除</button></div></div>'+
+        '<div class="flex-1 min-w-32 bg-white dark:bg-slate-800 rounded-xl p-3 text-sm border border-slate-200 dark:border-slate-600"><div class="font-bold text-slate-800 dark:text-white mb-1">'+(esc(c2.name)||'（氏名なし）')+'</div><div class="text-slate-500 text-xs mb-2">'+(esc(c2.company)||'')+'</div><div class="flex gap-2"><button class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition" data-detailid="'+c2.id+'"><i class="fa-solid fa-eye mr-1"></i>詳細</button><button class="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition" data-delid="'+c2.id+'"><i class="fa-solid fa-trash mr-1"></i>削除</button></div></div>'+
       '</div>';
     div.querySelectorAll('[data-detailid]').forEach(function(b){b.addEventListener('click',function(){openDetail(b.getAttribute('data-detailid'));});});
     div.querySelectorAll('[data-delid]').forEach(function(b){b.addEventListener('click',function(){deleteCard(b.getAttribute('data-delid'));});});
@@ -852,7 +827,7 @@ function renderStats(){
 </script>
 <script>
 function initApp(){
-  initTheme();loadCards();updateBadge();updateDL();renderList();
+  initTheme();loadCards();updateBadge();updateDL();selectedCompanies=new Set();renderList();
   var firstBn=document.querySelector('.bnBtn[data-tab="upload"]');
   if(firstBn){firstBn.classList.remove('text-slate-400','dark:text-slate-500');firstBn.classList.add('text-brand-500');}
 }
@@ -880,7 +855,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
   initDropzone();
   initFieldBtns();
-  initCsvImport(); // ★ CSVインポート初期化
+  initCsvImport();
 
   document.getElementById('btnRotL').addEventListener('click',rotateLeft);
   document.getElementById('btnRotR').addEventListener('click',rotateRight);
@@ -890,9 +865,21 @@ document.addEventListener('DOMContentLoaded',function(){
   document.getElementById('searchInput').addEventListener('input',renderList);
   document.getElementById('btnFlat').addEventListener('click',function(){setView('flat');});
   document.getElementById('btnFolder').addEventListener('click',function(){setView('folder');});
-  document.getElementById('btnCsv').addEventListener('click',exportCSV); // ★ CSV出力
+  document.getElementById('btnCsv').addEventListener('click',exportCSV);
   document.getElementById('btnDupCheck').addEventListener('click',runDupCheck);
   document.getElementById('btnCloseDup').addEventListener('click',function(){document.getElementById('dupPanel').classList.add('hidden');});
+
+  // ★ 会社フィルター
+  document.getElementById('btnFilterAll').addEventListener('click',function(){
+    var companies=[...new Set(cards.map(function(c){return(c.company||'').trim()||'__none__';}))];
+    companies.forEach(function(c){selectedCompanies.add(c);});
+    buildCompanyFilter();renderList();
+  });
+  document.getElementById('btnFilterNone').addEventListener('click',function(){
+    selectedCompanies.clear();
+    buildCompanyFilter();renderList();
+  });
+  document.getElementById('btnFilteredCsv').addEventListener('click',exportFilteredCsv);
 
   document.getElementById('btnCloseEdit').addEventListener('click',closeEditModal);
   document.getElementById('btnCancelEdit').addEventListener('click',closeEditModal);
