@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ja" class="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>名刺マネージャー</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        brand: { 50:'#eff6ff',100:'#dbeafe',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+input,textarea{font-size:16px!important;-webkit-appearance:none;appearance:none;-webkit-text-fill-color:inherit}
+input::placeholder,textarea::placeholder{-webkit-text-fill-color:#94a3b8}
+.dark input,.dark textarea{-webkit-text-fill-color:#f1f5f9}
+.dark input::placeholder,.dark textarea::placeholder{-webkit-text-fill-color:#64748b}
+.app-dialog{border:none;padding:0}
+.app-dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog[open]{display:block}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+.dark ::-webkit-scrollbar-thumb{background:#475569}
+#progInner{transition:width .3s ease}
+.token-selected{background:#3b82f6!important;color:#fff!important}
+</style>
+</head>
+<body class="bg-gray-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+<div id="loginScreen" class="min-h-screen flex items-center justify-center p-6" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6)">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-10 w-full max-w-sm animate__animated animate__fadeInDown">
+    <div class="text-center mb-8">
+      <div class="text-5xl mb-3">💼</div>
+      <h1 class="text-xl font-bold text-slate-800 dark:text-white">名刺マネージャー</h1>
+      <p id="loginSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">パスワードを入力してください</p>
+    </div>
+    <div id="loginErr" class="hidden bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-700 rounded-lg px-4 py-3 text-sm font-semibold mb-4"></div>
+    <div class="mb-4">
+      <label id="loginLabel" class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2" for="loginPw">パスワード</label>
+      <div class="relative">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-lock"></i></span>
+        <input type="password" id="loginPw" placeholder="パスワードを入力" class="w-full pl-10 pr-4 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/>
+      </div>
+    </div>
+    <div id="loginConfirmWrap" class="mb-4 hidden">
+      <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2" for="loginPwConfirm">パスワード（確認）</label>
+      <div class="relative">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-lock-open"></i></span>
+        <input type="password" id="loginPwConfirm" placeholder="もう一度入力" class="w-full pl-10 pr-4 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/>
+      </div>
+    </div>
+    <button id="loginBtn" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 text-base shadow-md hover:shadow-lg">
+      <i class="fa-solid fa-right-to-bracket"></i> ログイン
+    </button>
+    <p id="loginInfo" class="text-center text-xs text-slate-400 mt-4">初回起動時はパスワードを設定します</p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <!-- 保存完了 -->
+  <dialog id="dlgSave" class="app-dialog rounded-2xl shadow-2xl bg-white dark:bg-slate-800 w-80 max-w-[90vw]">
+    <div class="p-7 text-center">
+      <div class="text-4xl mb-3">✅</div>
+      <div class="text-base font-bold text-slate-800 dark:text-white mb-2">保存完了</div>
+      <div id="dlgSaveMsg" class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-5 whitespace-pre-line"></div>
+      <button id="dlgSaveOk" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl transition">OK</button>
+    </div>
+  </dialog>
+  <!-- 削除確認 -->
+  <dialog id="dlgConfirm" class="app-dialog rounded-2xl shadow-2xl bg-white dark:bg-slate-800 w-80 max-w-[90vw]">
+    <div class="p-7 text-center">
+      <div class="text-4xl mb-3">🗑️</div>
+      <div class="text-base font-bold text-slate-800 dark:text-white mb-2">削除の確認</div>
+      <div id="dlgConfirmMsg" class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-5 whitespace-pre-line"></div>
+      <div class="flex gap-3">
+        <button id="dlgConfirmCancel" class="flex-1 bg-white dark:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 font-bold py-3 rounded-xl transition">キャンセル</button>
+        <button id="dlgConfirmOk" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl transition">削除する</button>
+      </div>
+    </div>
+  </dialog>
+  <!-- 削除完了 -->
+  <dialog id="dlgDeleted" class="app-dialog rounded-2xl shadow-2xl bg-white dark:bg-slate-800 w-80 max-w-[90vw]">
+    <div class="p-7 text-center">
+      <div class="text-4xl mb-3">🗑️</div>
+      <div class="text-base font-bold text-slate-800 dark:text-white mb-2">削除完了</div>
+      <div id="dlgDeletedMsg" class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-5 whitespace-pre-line"></div>
+      <button id="dlgDeletedOk" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl transition">OK</button>
+    </div>
+  </dialog>
+  <!-- 編集完了 -->
+  <dialog id="dlgEdit" class="app-dialog rounded-2xl shadow-2xl bg-white dark:bg-slate-800 w-80 max-w-[90vw]">
+    <div class="p-7 text-center">
+      <div class="text-4xl mb-3">✏️</div>
+      <div class="text-base font-bold text-slate-800 dark:text-white mb-2">更新完了</div>
+      <div id="dlgEditMsg" class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-5 whitespace-pre-line"></div>
+      <button id="dlgEditOk" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl transition">OK</button>
+    </div>
+  </dialog>
+  <!-- ★ CSVインポート確認ダイアログ -->
+  <dialog id="dlgImport" class="app-dialog rounded-2xl shadow-2xl bg-white dark:bg-slate-800 w-80 max-w-[90vw]">
+    <div class="p-7 text-center">
+      <div class="text-4xl mb-3">📥</div>
+      <div class="text-base font-bold text-slate-800 dark:text-white mb-2">CSVインポート</div>
+      <div id="dlgImportMsg" class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-5 whitespace-pre-line"></div>
+      <div class="flex flex-col gap-3">
+        <button id="dlgImportAdd" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-plus"></i> 既存データに追加
+        </button>
+        <button id="dlgImportReplace" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-arrows-rotate"></i> 既存データを置き換え
+        </button>
+        <button id="dlgImportCancel" class="w-full bg-white dark:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 font-bold py-3 rounded-xl transition">
+          キャンセル
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <header class="sticky top-0 z-50 h-14 flex items-center gap-3 px-4 text-white shadow-lg" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6)">
+    <span class="text-2xl">💼</span>
+    <h1 class="font-bold text-base flex-1">名刺マネージャー</h1>
+    <span id="badge" class="bg-white/20 rounded-full px-3 py-0.5 text-xs font-semibold">0 件</span>
+    <button id="themeBtn" class="bg-white/15 border border-white/30 rounded-full px-3 py-1.5 text-xs font-bold hover:bg-white/25 transition">
+      <i class="fa-solid fa-moon mr-1"></i>ダーク
+    </button>
+    <button id="logoutBtn" class="bg-white/15 border border-white/30 rounded-full px-3 py-1.5 text-xs font-bold hover:bg-white/25 transition">
+      <i class="fa-solid fa-right-from-bracket mr-1"></i>ログアウト
+    </button>
+  </header>
+
+  <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 h-16 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex z-50 shadow-lg">
+    <button class="bnBtn flex-1 flex flex-col items-center justify-center gap-1 text-brand-500 font-bold text-xs transition" data-tab="upload"><i class="fa-solid fa-camera text-xl"></i>スキャン</button>
+    <button class="bnBtn flex-1 flex flex-col items-center justify-center gap-1 text-slate-400 dark:text-slate-500 font-bold text-xs transition" data-tab="list"><i class="fa-solid fa-address-book text-xl"></i>一覧</button>
+    <button class="bnBtn flex-1 flex flex-col items-center justify-center gap-1 text-slate-400 dark:text-slate-500 font-bold text-xs transition" data-tab="stats"><i class="fa-solid fa-chart-bar text-xl"></i>統計</button>
+  </nav>
+  <div id="upload" class="pg block px-4 py-5 max-w-5xl mx-auto pb-20">
+    <div id="dz" class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl p-12 text-center cursor-pointer bg-white dark:bg-slate-800 mb-5 transition hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-slate-700">
+      <i class="fa-solid fa-camera text-5xl text-brand-400 mb-3 block"></i>
+      <p class="font-bold text-slate-600 dark:text-slate-300">名刺画像をクリックして選択 / ドラッグ＆ドロップ</p>
+      <p class="text-xs text-slate-400 mt-2">JPEG・PNG・WebP 対応</p>
+    </div>
+    <input type="file" id="fi" accept="image/*" class="hidden"/>
+    <div id="prog" class="hidden bg-white dark:bg-slate-800 rounded-2xl p-4 mb-4 shadow">
+      <p id="progTxt" class="text-sm text-slate-500 dark:text-slate-400 font-semibold mb-2"></p>
+      <div class="h-2.5 bg-slate-200 dark:bg-slate-600 rounded-full overflow-hidden">
+        <div id="progInner" class="h-full rounded-full bg-gradient-to-r from-brand-500 to-cyan-400" style="width:0%"></div>
+      </div>
+    </div>
+    <div id="msg" class="hidden rounded-xl px-4 py-3 text-sm font-semibold mb-4 leading-relaxed"></div>
+    <div id="pvWrap" class="hidden bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-md mb-4 animate__animated animate__fadeIn">
+      <div class="flex gap-6 flex-wrap items-start">
+        <div class="flex flex-col items-center gap-3 flex-shrink-0 w-full sm:w-auto">
+          <img id="pvImg" src="" alt="プレビュー" class="w-full sm:w-64 max-h-44 object-contain rounded-xl border-2 border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700"/>
+          <div class="flex gap-2 w-full sm:w-64">
+            <button id="btnRotL" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1"><i class="fa-solid fa-rotate-left"></i> 左90°</button>
+            <button id="btnRotR" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1"><i class="fa-solid fa-rotate-right"></i> 右90°</button>
+          </div>
+          <button id="btnOcr" class="w-full sm:w-64 bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-md hover:shadow-lg"><i class="fa-solid fa-magnifying-glass"></i> OCR実行</button>
+        </div>
+        <div class="flex-1 min-w-0 w-full sm:w-auto flex flex-col gap-0">
+          <div id="ocrGuide" class="bg-slate-50 dark:bg-slate-700 border-2 border-dashed border-slate-200 dark:border-slate-600 rounded-2xl p-8 text-center text-slate-400">
+            <i class="fa-solid fa-hand-point-up text-3xl mb-2 block"></i>
+            <p class="text-sm font-semibold">「OCR実行」を押すと<br>認識結果と入力欄が表示されます</p>
+          </div>
+          <div id="ocrPanel" class="hidden bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-2xl p-4">
+            <h4 class="text-sm font-bold text-slate-500 dark:text-slate-400 mb-3"><i class="fa-solid fa-list-check mr-1"></i>OCR認識結果 — 行をクリック → 入力先を選択で上書き</h4>
+            <div id="ocrTokens" class="flex flex-wrap gap-2 mb-3 max-h-40 overflow-y-auto"></div>
+            <div id="targetLabel" class="text-xs font-bold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 border border-slate-200 dark:border-slate-600 mb-3">▼ まず行をクリックして選択してください</div>
+            <div id="fieldBtns" class="flex flex-wrap gap-2">
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_name">氏名</button>
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_company">会社名</button>
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_dept">部署</button>
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_title">役職</button>
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_email">メール</button>
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_phone">電話</button>
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_mobile">携帯</button>
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_fax">FAX</button>
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_addr">住所</button>
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_web">Web</button>
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_tag">タグ</button>
+              <button class="fBtn bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-xs font-bold px-3 py-2 rounded-lg hover:bg-green-50 hover:border-green-400 hover:text-green-600 transition" data-fid="f_memo">メモ</button>
+            </div>
+          </div>
+          <hr id="fieldsDivider" class="hidden my-4 border-slate-200 dark:border-slate-600"/>
+          <div id="fieldsSection" class="hidden animate__animated animate__fadeIn">
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-user mr-1"></i>氏名</label><input id="f_name" list="dl_name" autocomplete="off" placeholder="山田 太郎" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/><datalist id="dl_name"></datalist></div>
+              <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-building mr-1"></i>会社名</label><input id="f_company" list="dl_company" autocomplete="off" placeholder="株式会社〇〇" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/><datalist id="dl_company"></datalist></div>
+              <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-sitemap mr-1"></i>部署</label><input id="f_dept" list="dl_dept" autocomplete="off" placeholder="営業部" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/><datalist id="dl_dept"></datalist></div>
+              <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-id-badge mr-1"></i>役職</label><input id="f_title" list="dl_title" autocomplete="off" placeholder="部長" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/><datalist id="dl_title"></datalist></div>
+              <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-envelope mr-1"></i>メール</label><input id="f_email" type="text" placeholder="taro@example.com" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+              <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-phone mr-1"></i>電話</label><input id="f_phone" type="text" placeholder="03-1234-5678" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+              <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-mobile-screen mr-1"></i>携帯</label><input id="f_mobile" type="text" placeholder="090-1234-5678" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+              <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-fax mr-1"></i>FAX</label><input id="f_fax" type="text" placeholder="03-1234-5679" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+              <div class="flex flex-col gap-1.5 col-span-2"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-location-dot mr-1"></i>住所</label><input id="f_addr" type="text" placeholder="東京都千代田区〇〇1-2-3" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+              <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-globe mr-1"></i>ウェブサイト</label><input id="f_web" type="text" placeholder="https://example.com" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+              <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-tags mr-1"></i>タグ</label><input id="f_tag" list="dl_tag" autocomplete="off" placeholder="展示会,IT,2026" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/><datalist id="dl_tag"></datalist></div>
+              <div class="flex flex-col gap-1.5 col-span-2"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-note-sticky mr-1"></i>メモ</label><textarea id="f_memo" rows="3" placeholder="備考メモ" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition resize-y min-h-[80px]"></textarea></div>
+            </div>
+            <div class="flex gap-3">
+              <button id="btnSave" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow hover:shadow-md"><i class="fa-solid fa-floppy-disk"></i> 保存する</button>
+              <button id="btnReset" class="flex-1 bg-white dark:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fa-solid fa-rotate"></i> やり直す</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="list" class="pg hidden px-4 py-5 max-w-5xl mx-auto pb-20">
+    <div class="flex gap-2 mb-4 flex-wrap">
+      <div class="flex-1 relative min-w-40">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <input type="text" id="searchInput" placeholder="名前・会社・メール・タグ..." class="w-full pl-9 pr-4 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/>
+      </div>
+      <button id="btnFlat" class="bg-brand-500 text-white border-2 border-brand-500 px-4 py-3 rounded-xl font-bold text-sm transition"><i class="fa-solid fa-list mr-1"></i>一覧</button>
+      <button id="btnFolder" class="bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 px-4 py-3 rounded-xl font-bold text-sm transition hover:border-brand-400"><i class="fa-solid fa-folder mr-1"></i>会社別</button>
+      <!-- ★ CSV操作ボタン群 -->
+      <button id="btnCsv" class="bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 px-4 py-3 rounded-xl font-bold text-sm transition hover:bg-slate-50 dark:hover:bg-slate-700"><i class="fa-solid fa-file-arrow-down mr-1"></i>CSV出力</button>
+      <button id="btnCsvImport" class="bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-700 text-green-700 dark:text-green-400 px-4 py-3 rounded-xl font-bold text-sm transition hover:bg-green-100"><i class="fa-solid fa-file-arrow-up mr-1"></i>CSV取込</button>
+      <input type="file" id="csvFileInput" accept=".csv" class="hidden"/>
+      <button id="btnDupCheck" class="bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-400 px-4 py-3 rounded-xl font-bold text-sm transition hover:bg-amber-100"><i class="fa-solid fa-copy mr-1"></i>重複</button>
+    </div>
+
+    <!-- ★ CSV同期ガイドパネル -->
+    <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-2xl p-4 mb-4">
+      <h3 class="text-sm font-bold text-blue-700 dark:text-blue-400 mb-2"><i class="fa-solid fa-arrows-rotate mr-1"></i>PC↔スマホ 同期方法</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-blue-600 dark:text-blue-300">
+        <div class="bg-white dark:bg-slate-800 rounded-xl p-3">
+          <p class="font-bold mb-1"><i class="fa-solid fa-desktop mr-1"></i>PCからスマホへ</p>
+          <p>① PCで「CSV出力」→ ファイル保存</p>
+          <p>② LINEやメールでスマホに送信</p>
+          <p>③ スマホで「CSV取込」→「追加」選択</p>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl p-3">
+          <p class="font-bold mb-1"><i class="fa-solid fa-mobile-screen mr-1"></i>スマホからPCへ</p>
+          <p>① スマホで「CSV出力」→ ファイル保存</p>
+          <p>② LINEやメールでPCに送信</p>
+          <p>③ PCで「CSV取込」→「追加」選択</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="dupPanel" class="hidden bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-300 dark:border-amber-700 rounded-2xl p-4 mb-4 animate__animated animate__fadeIn">
+      <h3 class="text-sm font-bold text-amber-700 dark:text-amber-400 mb-3"><i class="fa-solid fa-triangle-exclamation mr-1"></i>重複の可能性がある名刺</h3>
+      <div id="dupList" class="grid gap-3"></div>
+      <button id="btnCloseDup" class="mt-3 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-sm font-bold px-4 py-2 rounded-xl hover:bg-slate-50 transition"><i class="fa-solid fa-xmark mr-1"></i>閉じる</button>
+    </div>
+    <div id="cardList" class="grid gap-3"></div>
+    <div id="folderList" class="hidden grid gap-3"></div>
+    <div id="emptyMsg" class="hidden text-center py-16 text-slate-400">
+      <i class="fa-regular fa-envelope-open text-5xl mb-4 block"></i>
+      <p class="text-base font-semibold">名刺がまだ登録されていません</p>
+      <p class="text-sm mt-1">スキャンタブから追加してください</p>
+    </div>
+  </div>
+
+  <div id="stats" class="pg hidden px-4 py-5 max-w-5xl mx-auto pb-20">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 text-center shadow"><div class="text-3xl font-bold text-brand-500" id="st_total">0</div><div class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-semibold">総登録数</div></div>
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 text-center shadow"><div class="text-3xl font-bold text-green-500" id="st_today">0</div><div class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-semibold">今日追加</div></div>
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 text-center shadow"><div class="text-3xl font-bold text-amber-500" id="st_week">0</div><div class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-semibold">今週追加</div></div>
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 text-center shadow"><div class="text-3xl font-bold text-purple-500" id="st_company">0</div><div class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-semibold">会社数</div></div>
+    </div>
+    <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow">
+      <h3 class="font-bold mb-3 text-slate-700 dark:text-slate-200"><i class="fa-solid fa-tags mr-2 text-brand-400"></i>タグ一覧</h3>
+      <div id="tagList" class="flex flex-wrap gap-2"></div>
+    </div>
+  </div>
+
+  <!-- 名刺詳細モーダル -->
+  <div id="detailModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5">
+    <div id="detailBox" class="bg-white dark:bg-slate-800 w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl shadow-2xl animate__animated animate__slideInUp sm:animate__fadeIn">
+      <div class="sticky top-0 bg-white dark:bg-slate-800 flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-700 rounded-t-3xl sm:rounded-t-2xl z-10">
+        <h2 id="detailTitle" class="flex-1 font-bold text-slate-800 dark:text-white text-base"></h2>
+        <button id="btnCloseDetail" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl w-10 h-10 flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5">
+        <img id="detailImg" src="" alt="名刺画像" class="w-full max-h-52 object-contain rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 mb-5" style="display:none"/>
+        <div class="grid grid-cols-2 gap-3 mb-5" id="detailGrid"></div>
+        <div id="detailOcrWrap" class="hidden mb-5">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">OCR生テキスト</p>
+          <div id="detailOcr" class="bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-3 text-xs text-slate-500 dark:text-slate-400 leading-relaxed whitespace-pre-wrap max-h-36 overflow-y-auto font-mono"></div>
+        </div>
+        <div class="flex gap-3">
+          <button id="btnDetailEdit" class="flex-1 bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fa-solid fa-pen"></i> 編集</button>
+          <button id="btnDetailDelete" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fa-solid fa-trash"></i> 削除</button>
+        </div>
+        <p id="detailMeta" class="text-right text-xs text-slate-400 mt-3"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 編集モーダル -->
+  <div id="editModal" class="hidden fixed inset-0 bg-black/60 z-40 flex items-end sm:items-center justify-center p-0 sm:p-5">
+    <div class="bg-white dark:bg-slate-800 w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl shadow-2xl animate__animated animate__slideInUp sm:animate__fadeIn">
+      <div class="sticky top-0 bg-white dark:bg-slate-800 flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-700 z-10">
+        <h2 class="flex-1 font-bold text-slate-800 dark:text-white"><i class="fa-solid fa-pen mr-2 text-brand-400"></i>名刺を編集</h2>
+        <button id="btnCloseEdit" class="text-slate-400 hover:text-slate-600 text-xl w-10 h-10 flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5">
+        <img id="m_img" class="w-full max-h-40 object-contain rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 mb-4" src="" alt="" style="display:none"/>
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">氏名</label><input id="m_name" list="dl_name" autocomplete="off" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+          <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">会社名</label><input id="m_company" list="dl_company" autocomplete="off" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+          <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">部署</label><input id="m_dept" list="dl_dept" autocomplete="off" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+          <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">役職</label><input id="m_title" list="dl_title" autocomplete="off" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+          <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">メール</label><input id="m_email" type="text" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+          <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">電話</label><input id="m_phone" type="text" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+          <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">携帯</label><input id="m_mobile" type="text" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+          <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">FAX</label><input id="m_fax" type="text" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+          <div class="flex flex-col gap-1.5 col-span-2"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">住所</label><input id="m_addr" type="text" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+          <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">ウェブサイト</label><input id="m_web" type="text" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+          <div class="flex flex-col gap-1.5"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">タグ</label><input id="m_tag" list="dl_tag" autocomplete="off" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition"/></div>
+          <div class="flex flex-col gap-1.5 col-span-2"><label class="text-xs font-bold text-slate-400 uppercase tracking-wider">メモ</label><textarea id="m_memo" rows="3" class="w-full px-3 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-brand-500 outline-none transition resize-y min-h-[80px]"></textarea></div>
+        </div>
+        <div class="flex gap-3">
+          <button id="btnCancelEdit" class="flex-1 bg-white dark:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 font-bold py-3 rounded-xl transition">キャンセル</button>
+          <button id="btnSaveEdit" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+<script>
+var AUTH_KEY='meishi_auth',SESSION_KEY='meishi_session';
+async function hashPassword(pw){var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}
+function isLoggedIn(){return sessionStorage.getItem(SESSION_KEY)==='ok';}
+function initLoginScreen(){
+  var stored=localStorage.getItem(AUTH_KEY),isFirst=!stored;
+  document.getElementById('loginSubtitle').textContent=isFirst?'初回設定：パスワードを新規登録してください':'パスワードを入力してください';
+  document.getElementById('loginLabel').textContent=isFirst?'新しいパスワード':'パスワード';
+  document.getElementById('loginInfo').textContent=isFirst?'4文字以上で設定してください':'';
+  document.getElementById('loginConfirmWrap').classList.toggle('hidden',!isFirst);
+  document.getElementById('loginBtn').innerHTML=isFirst?'<i class="fa-solid fa-key mr-2"></i>パスワードを設定してログイン':'<i class="fa-solid fa-right-to-bracket mr-2"></i>ログイン';
+}
+function showLoginError(msg){var el=document.getElementById('loginErr');el.textContent=msg;el.classList.remove('hidden');}
+async function handleLogin(){
+  var pw=document.getElementById('loginPw').value;
+  var stored=localStorage.getItem(AUTH_KEY),isFirst=!stored;
+  document.getElementById('loginErr').classList.add('hidden');
+  if(!pw||pw.length<4){showLoginError(pw?'パスワードは4文字以上で設定してください':'パスワードを入力してください');return;}
+  if(isFirst){var conf=document.getElementById('loginPwConfirm').value;if(pw!==conf){showLoginError('パスワードが一致しません');return;}localStorage.setItem(AUTH_KEY,await hashPassword(pw));}
+  else{if(await hashPassword(pw)!==stored){showLoginError('パスワードが違います');return;}}
+  sessionStorage.setItem(SESSION_KEY,'ok');
+  document.getElementById('loginScreen').classList.add('hidden');document.getElementById('app').classList.remove('hidden');
+  document.getElementById('loginPw').value='';initApp();
+}
+function handleLogout(){
+  sessionStorage.removeItem(SESSION_KEY);document.getElementById('app').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');
+  initLoginScreen();document.getElementById('loginPw').value='';document.getElementById('loginErr').classList.add('hidden');
+}
+
+// ダイアログ
+function openSaveDialog(msg,cb){var dlg=document.getElementById('dlgSave');document.getElementById('dlgSaveMsg').textContent=msg;var b=document.getElementById('dlgSaveOk'),nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);nb.addEventListener('click',function(){dlg.close();if(cb)cb();});if(dlg.open)dlg.close();dlg.showModal();}
+function openConfirmDialog(msg,okCb){var dlg=document.getElementById('dlgConfirm');document.getElementById('dlgConfirmMsg').textContent=msg;var oB=document.getElementById('dlgConfirmOk'),cB=document.getElementById('dlgConfirmCancel'),nO=oB.cloneNode(true),nC=cB.cloneNode(true);oB.parentNode.replaceChild(nO,oB);cB.parentNode.replaceChild(nC,cB);nO.addEventListener('click',function(){dlg.close();okCb();});nC.addEventListener('click',function(){dlg.close();});if(dlg.open)dlg.close();dlg.showModal();}
+function openDeletedDialog(msg){var dlg=document.getElementById('dlgDeleted');document.getElementById('dlgDeletedMsg').textContent=msg;var b=document.getElementById('dlgDeletedOk'),nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);nb.addEventListener('click',function(){dlg.close();});if(dlg.open)dlg.close();dlg.showModal();}
+function openEditDialog(msg){var dlg=document.getElementById('dlgEdit');document.getElementById('dlgEditMsg').textContent=msg;var b=document.getElementById('dlgEditOk'),nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);nb.addEventListener('click',function(){dlg.close();});if(dlg.open)dlg.close();dlg.showModal();}
+
+// 状態
+var STORE='meishi_v18',TKEY='meishi_theme';
+var cards=[],editId=null,currentImg=null,selToken=null,viewMode='flat',detailId=null;
+function loadCards(){try{cards=JSON.parse(localStorage.getItem(STORE)||'[]');}catch(e){cards=[];}}
+function saveCards(){localStorage.setItem(STORE,JSON.stringify(cards));updateBadge();updateDL();}
+function updateBadge(){document.getElementById('badge').textContent=cards.length+' 件';}
+function gv(id){var el=document.getElementById(id);return el?(el.value||'').trim():'';}
+function sv(id,val){var el=document.getElementById(id);if(el)el.value=val||'';}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// テーマ
+function initTheme(){var s=localStorage.getItem(TKEY);var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches;applyTheme(s||(d?'dark':'light'));}
+function applyTheme(t){document.documentElement.classList.toggle('dark',t==='dark');var btn=document.getElementById('themeBtn');if(btn)btn.innerHTML=t==='dark'?'<i class="fa-solid fa-sun mr-1"></i>ライト':'<i class="fa-solid fa-moon mr-1"></i>ダーク';localStorage.setItem(TKEY,t);}
+function toggleTheme(){applyTheme(document.documentElement.classList.contains('dark')?'light':'dark');}
+
+// datalist
+function updateDL(){
+  fillDL('dl_company',[...new Set(cards.map(function(c){return c.company;}).filter(Boolean))].sort());
+  fillDL('dl_name',[...new Set(cards.map(function(c){return c.name;}).filter(Boolean))].sort());
+  fillDL('dl_dept',[...new Set(cards.map(function(c){return c.dept;}).filter(Boolean))].sort());
+  fillDL('dl_title',[...new Set(cards.map(function(c){return c.title;}).filter(Boolean))].sort());
+  var ts={};cards.forEach(function(c){if(!c.tag)return;c.tag.split(',').forEach(function(t){var k=t.trim();if(k)ts[k]=1;});});
+  fillDL('dl_tag',Object.keys(ts).sort());
+}
+function fillDL(id,vals){var dl=document.getElementById(id);if(!dl)return;dl.innerHTML='';vals.forEach(function(v){var o=document.createElement('option');o.value=v;dl.appendChild(o);});}
+
+// タブ
+function showTab(tabId){
+  document.querySelectorAll('.pg').forEach(function(p){p.classList.add('hidden');p.classList.remove('block');});
+  document.querySelectorAll('.bnBtn').forEach(function(b){b.classList.remove('text-brand-500');b.classList.add('text-slate-400','dark:text-slate-500');});
+  var pg=document.getElementById(tabId),bn=document.querySelector('.bnBtn[data-tab="'+tabId+'"]');
+  if(pg){pg.classList.remove('hidden');pg.classList.add('block','animate__animated','animate__fadeIn');}
+  if(bn){bn.classList.remove('text-slate-400','dark:text-slate-500');bn.classList.add('text-brand-500');}
+  if(tabId==='list')renderList();if(tabId==='stats')renderStats();
+}
+function showProg(txt,pct){document.getElementById('prog').classList.remove('hidden');document.getElementById('progTxt').textContent=txt;document.getElementById('progInner').style.width=pct+'%';}
+function showMsg(txt,type){
+  var el=document.getElementById('msg');if(!txt){el.classList.add('hidden');return;}
+  var cls={ok:'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200',err:'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200',info:'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border border-blue-200',warn:'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border border-amber-200'};
+  el.className='rounded-xl px-4 py-3 text-sm font-semibold mb-4 leading-relaxed '+(cls[type]||cls.info);el.textContent=txt;el.classList.remove('hidden');
+}
+</script>
+<script>
+function initDropzone(){
+  var dz=document.getElementById('dz'),fi=document.getElementById('fi');
+  dz.addEventListener('click',function(){fi.click();});
+  dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('border-brand-400','bg-brand-50');});
+  dz.addEventListener('dragleave',function(){dz.classList.remove('border-brand-400','bg-brand-50');});
+  dz.addEventListener('drop',function(e){e.preventDefault();dz.classList.remove('border-brand-400','bg-brand-50');var f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadFile(f);});
+  fi.addEventListener('change',function(){if(fi.files[0])loadFile(fi.files[0]);});
+}
+function loadFile(file){
+  var reader=new FileReader();
+  reader.onload=function(e){
+    currentImg=e.target.result;document.getElementById('pvImg').src=currentImg;
+    document.getElementById('dz').classList.add('hidden');document.getElementById('pvWrap').classList.remove('hidden');
+    document.getElementById('ocrPanel').classList.add('hidden');document.getElementById('fieldsDivider').classList.add('hidden');document.getElementById('fieldsSection').classList.add('hidden');document.getElementById('ocrGuide').classList.remove('hidden');
+    showMsg('向きを確認して「OCR実行」を押してください。','info');
+  };reader.readAsDataURL(file);
+}
+function rotateLeft(){doRotate(-90);}function rotateRight(){doRotate(90);}
+function doRotate(deg){
+  var img=new Image();
+  img.onload=function(){
+    var c=document.createElement('canvas'),r=deg*Math.PI/180;
+    if(Math.abs(deg)===90||Math.abs(deg)===270){c.width=img.height;c.height=img.width;}else{c.width=img.width;c.height=img.height;}
+    var ctx=c.getContext('2d');ctx.translate(c.width/2,c.height/2);ctx.rotate(r);ctx.drawImage(img,-img.width/2,-img.height/2);
+    currentImg=c.toDataURL('image/jpeg',0.95);document.getElementById('pvImg').src=currentImg;
+  };img.src=currentImg;
+}
+function preprocessForOcr(dataUrl,callback){
+  var img=new Image();
+  img.onload=function(){
+    var W=img.width,H=img.height,ls=Math.max(W,H),sc=ls<2800?Math.min(5,2800/ls):1;
+    var cW=Math.round(W*sc),cH=Math.round(H*sc),cv=document.createElement('canvas');cv.width=cW;cv.height=cH;
+    var ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,cW,cH);
+    var id=ctx.getImageData(0,0,cW,cH),d=id.data,gr=new Uint8Array(cW*cH);
+    for(var i=0;i<d.length;i+=4)gr[i>>2]=Math.round(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114);
+    var sr=Array.from(gr).sort(function(a,b){return a-b;});
+    var lo=sr[Math.floor(sr.length*0.01)],hi=sr[Math.floor(sr.length*0.99)],rng=hi-lo||1;
+    for(var k=0;k<gr.length;k++){var v=Math.round(Math.max(0,Math.min(255,(gr[k]-lo)/rng*255)));var p=k<<2;d[p]=d[p+1]=d[p+2]=v;d[p+3]=255;}
+    ctx.putImageData(id,0,0);
+    var pad=60,pv=document.createElement('canvas');pv.width=cW+pad*2;pv.height=cH+pad*2;
+    var pc=pv.getContext('2d');pc.fillStyle='#fff';pc.fillRect(0,0,pv.width,pv.height);pc.drawImage(cv,pad,pad);
+    callback(pv.toDataURL('image/png'));
+  };img.src=dataUrl;
+}
+function tryPsm(worker,imgUrl,psm){
+  return worker.setParameters({tessedit_pageseg_mode:String(psm),tessedit_ocr_engine_mode:'1',preserve_interword_spaces:'1'})
+    .then(function(){return worker.recognize(imgUrl);})
+    .then(function(r){var text=(r.data.text||'').trim(),conf=r.data.confidence||0;return{text:text,conf:conf,score:conf*Math.log(text.replace(/\s/g,'').length+2),psm:psm};});
+}
+function runOcr(){
+  showProg('🔬 前処理中...',8);
+  document.getElementById('ocrPanel').classList.add('hidden');document.getElementById('fieldsDivider').classList.add('hidden');document.getElementById('fieldsSection').classList.add('hidden');document.getElementById('ocrGuide').classList.add('hidden');showMsg('','');
+  preprocessForOcr(currentImg,function(pre){
+    showProg('🔍 OCR実行中...',20);
+    Tesseract.createWorker(['jpn','eng'],1,{logger:function(m){if(m.status==='recognizing text')showProg('📖 認識中 '+Math.round(20+m.progress*72)+'%',Math.round(20+m.progress*72));}})
+      .then(function(worker){
+        var results=[],psms=[6,3,4,11],chain=Promise.resolve();
+        psms.forEach(function(psm){chain=chain.then(function(){return tryPsm(worker,pre,psm).then(function(r){results.push(r);});});});
+        return chain.then(function(){worker.terminate();results.sort(function(a,b){return b.score-a.score;});return results[0];});
+      }).then(function(best){
+        showProg('✅ PSM'+best.psm+' 信頼度'+Math.round(best.conf)+'%',100);
+        setTimeout(function(){
+          document.getElementById('prog').classList.add('hidden');fillFields(best.text);buildTokenPanel(best.text);
+          document.getElementById('ocrPanel').classList.remove('hidden');document.getElementById('fieldsDivider').classList.remove('hidden');document.getElementById('fieldsSection').classList.remove('hidden');
+          var q=best.conf;showMsg(q>70?'✅ OCR完了（高精度）。':q>40?'⚠️ OCR完了（中精度）。内容を確認してください。':'❌ 精度低め。鮮明な写真で再試行推奨。',q>40?'info':'warn');
+        },300);
+      }).catch(function(err){document.getElementById('prog').classList.add('hidden');document.getElementById('fieldsSection').classList.remove('hidden');document.getElementById('fieldsDivider').classList.remove('hidden');showMsg('認識失敗: '+err.message,'err');});
+  });
+}
+function buildTokenPanel(text){
+  var c=document.getElementById('ocrTokens');c.innerHTML='';selToken=null;
+  document.querySelectorAll('.fBtn').forEach(function(b){b.classList.remove('bg-brand-500','text-white');});
+  document.getElementById('targetLabel').textContent='▼ まず行をクリックして選択してください';
+  text.split('\n').map(function(l){return l.trim();}).filter(function(l){return l.length>0;}).forEach(function(line){
+    var btn=document.createElement('button');
+    btn.className='px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-200 cursor-pointer hover:bg-brand-50 hover:border-brand-400 hover:text-brand-600 transition';
+    btn.textContent=line;
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('#ocrTokens button').forEach(function(t){t.classList.remove('token-selected');});
+      btn.classList.add('token-selected');selToken=line;
+      document.getElementById('targetLabel').textContent='「'+(line.length>28?line.slice(0,28)+'…':line)+'」を選択中';
+    });c.appendChild(btn);
+  });
+}
+function initFieldBtns(){
+  document.getElementById('fieldBtns').addEventListener('click',function(e){
+    var btn=e.target.closest('.fBtn');if(!btn)return;
+    if(!selToken){showMsg('先に行をクリックして選択してください。','warn');return;}
+    var fid=btn.getAttribute('data-fid'),el=document.getElementById(fid);if(!el)return;
+    el.value=selToken;el.focus();
+    document.querySelectorAll('.fBtn').forEach(function(b){b.classList.remove('bg-green-500','text-white','border-green-500');});
+    btn.classList.add('bg-green-500','text-white','border-green-500');
+    setTimeout(function(){btn.classList.remove('bg-green-500','text-white','border-green-500');},700);
+    document.querySelectorAll('#ocrTokens button').forEach(function(t){t.classList.remove('token-selected');});
+    document.getElementById('targetLabel').textContent='▼ まず行をクリックして選択してください';selToken=null;
+  });
+}
+function fillFields(text){
+  var lines=text.split('\n').map(function(l){return l.trim();}).filter(function(l){return l.length>1;});
+  var em=text.match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/);sv('f_email',em?em[0]:'');
+  var phones=Array.from(text.matchAll(/(0\d{1,4}[\-−ー]\d{1,4}[\-−ー]\d{4})/g));var mobile=text.match(/0[789]0[\-−ー]\d{4}[\-−ー]\d{4}/);var fax=text.match(/(?:FAX|Fax|ファックス|ＦＡＸ)[\s:：]*([\d\-−ー()\s]{9,18})/i);
+  sv('f_phone',phones[0]?phones[0][1].trim():'');sv('f_mobile',mobile?mobile[0]:'');sv('f_fax',fax?fax[1].trim():'');
+  var url=text.match(/https?:\/\/[^\s\u3000]+|www\.[^\s\u3000]+/);sv('f_web',url?url[0]:'');
+  var postal=text.match(/〒?\s*(\d{3}[\-−ー]\d{4})/),addr='';
+  if(postal){var idx=text.indexOf(postal[0]),after=text.slice(idx).split('\n');addr=after[0].replace(/〒?\s*\d{3}[\-−ー]\d{4}\s*/,'').trim();if(!addr&&after[1])addr=after[1].trim();}
+  sv('f_addr',addr);
+  var co=lines.find(function(l){return/株式会社|有限会社|合同会社|一般社団法人|公益財団法人|LLC|Inc\.|Corp\.|Ltd\.|Co\./i.test(l);});sv('f_company',co?co.trim():'');
+  var dept=lines.find(function(l){return/部$|課$|室$|部門|グループ|チーム|Section|Division|Dept\./i.test(l)&&l.length<30&&!/株式|有限|合同/.test(l);});sv('f_dept',dept?dept.trim():'');
+  var title=lines.find(function(l){return/部長|課長|係長|主任|取締役|社長|代表|専務|常務|顧問|相談役|マネージャー|リーダー|Director|Manager|CEO|COO|CFO|CTO|VP\b/i.test(l);});sv('f_title',title?title.trim():'');
+  var name=lines.find(function(l){return/^[\u4E00-\u9FFF]{1,4}[\s\u3000　]{1,2}[\u4E00-\u9FFF]{1,4}$/.test(l)&&!/(株|部|課|室|町|丁|番|号|階|都|道|府|県|TEL|FAX|Mail)/.test(l);});
+  if(!name)name=lines.find(function(l){return/^[\u30A0-\u30FF]{2,8}[\s\u3000　]{1,2}[\u30A0-\u30FF]{2,8}$/.test(l);});
+  sv('f_name',name?name.trim():'');
+}
+</script>
+<script>
+function saveCard(){
+  var name=gv('f_name'),company=gv('f_company');
+  function doSave(imgData){
+    var card={id:Date.now(),img:imgData,name:name,company:company,dept:gv('f_dept'),title:gv('f_title'),email:gv('f_email'),phone:gv('f_phone'),mobile:gv('f_mobile'),fax:gv('f_fax'),addr:gv('f_addr'),web:gv('f_web'),tag:gv('f_tag'),memo:gv('f_memo'),rawText:'',created:new Date().toISOString()};
+    var tokens=document.getElementById('ocrTokens');if(tokens&&tokens.children.length)card.rawText=Array.from(tokens.children).map(function(b){return b.textContent;}).join('\n');
+    cards.unshift(card);
+    try{saveCards();}catch(e){if(e.name==='QuotaExceededError'){cards.shift();showMsg('⚠️ 保存容量不足。古い名刺を削除してから再試行してください。','err');return;}cards.shift();showMsg('保存失敗: '+e.message,'err');return;}
+    var label=name||(company||'名刺');
+    openSaveDialog('「'+label+'」を保存しました。\n登録件数：'+cards.length+'件',function(){resetUpload();});
+  }
+  if(currentImg){var t=new Image();t.onload=function(){var mW=300,mH=190,r=Math.min(mW/t.width,mH/t.height,1);var cv=document.createElement('canvas');cv.width=Math.round(t.width*r);cv.height=Math.round(t.height*r);cv.getContext('2d').drawImage(t,0,0,cv.width,cv.height);doSave(cv.toDataURL('image/jpeg',0.4));};t.src=currentImg;}else{doSave(null);}
+}
+function resetUpload(){
+  currentImg=null;selToken=null;
+  document.getElementById('pvWrap').classList.add('hidden');document.getElementById('prog').classList.add('hidden');document.getElementById('dz').classList.remove('hidden');
+  document.getElementById('ocrPanel').classList.add('hidden');document.getElementById('fieldsDivider').classList.add('hidden');document.getElementById('fieldsSection').classList.add('hidden');document.getElementById('ocrGuide').classList.remove('hidden');
+  document.getElementById('fi').value='';showMsg('','');
+  ['f_name','f_company','f_dept','f_title','f_email','f_phone','f_mobile','f_fax','f_addr','f_web','f_tag','f_memo'].forEach(function(id){sv(id,'');});
+}
+
+// ★ CSVエクスポート（画像なし・テキスト情報のみ）
+function exportCSV(){
+  if(!cards.length){showMsg('名刺データがまだ登録されていません。','warn');return;}
+  var H=['氏名','会社名','部署','役職','メール','電話','携帯','FAX','住所','Web','タグ','メモ','登録日','更新日','ID'];
+  var rows=cards.map(function(c){
+    return[
+      c.name,c.company,c.dept,c.title,c.email,c.phone,c.mobile,c.fax,c.addr,c.web,c.tag,c.memo,
+      c.created?c.created.slice(0,10):'',
+      c.updated?c.updated.slice(0,10):'',
+      String(c.id)
+    ].map(function(v){return'"'+(v||'').replace(/"/g,'""')+'"';});
+  });
+  var csv='\uFEFF'+[H.join(',')].concat(rows.map(function(r){return r.join(',');})).join('\r\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='名刺リスト_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);
+  showMsg('✅ CSVを出力しました（'+cards.length+'件）','ok');
+}
+
+// ★ CSVインポート
+var pendingImportCards = [];
+
+function initCsvImport(){
+  var fileInput=document.getElementById('csvFileInput');
+  document.getElementById('btnCsvImport').addEventListener('click',function(){fileInput.click();});
+  fileInput.addEventListener('change',function(){
+    if(!fileInput.files[0])return;
+    var reader=new FileReader();
+    reader.onload=function(e){
+      try{
+        var imported=parseCSV(e.target.result);
+        if(!imported.length){showMsg('CSVにインポート可能なデータがありませんでした。','warn');fileInput.value='';return;}
+        pendingImportCards=imported;
+        // インポート確認ダイアログを表示
+        var dlg=document.getElementById('dlgImport');
+        document.getElementById('dlgImportMsg').textContent=
+          'CSVから '+imported.length+' 件のデータを読み込みました。\nどの方法でインポートしますか？';
+        var addBtn=document.getElementById('dlgImportAdd');
+        var repBtn=document.getElementById('dlgImportReplace');
+        var canBtn=document.getElementById('dlgImportCancel');
+        var nA=addBtn.cloneNode(true),nR=repBtn.cloneNode(true),nC=canBtn.cloneNode(true);
+        addBtn.parentNode.replaceChild(nA,addBtn);repBtn.parentNode.replaceChild(nR,repBtn);canBtn.parentNode.replaceChild(nC,canBtn);
+        nA.addEventListener('click',function(){dlg.close();doImport('add');});
+        nR.addEventListener('click',function(){dlg.close();doImport('replace');});
+        nC.addEventListener('click',function(){dlg.close();pendingImportCards=[];fileInput.value='';});
+        if(dlg.open)dlg.close();dlg.showModal();
+      }catch(err){
+        showMsg('CSVの読み込みに失敗しました: '+err.message,'err');
+      }
+      fileInput.value='';
+    };
+    // BOM付きUTF-8対応
+    reader.readAsText(fileInput.files[0],'UTF-8');
+  });
+}
+
+// CSVパース（BOM除去・ダブルクォート対応）
+function parseCSV(text){
+  // BOM除去
+  text=text.replace(/^\uFEFF/,'');
+  var lines=text.split(/\r?\n/).filter(function(l){return l.trim().length>0;});
+  if(lines.length<2)return[];
+  var headers=parseCsvLine(lines[0]);
+  var idx={};
+  headers.forEach(function(h,i){idx[h.trim()]=i;});
+
+  var result=[];
+  for(var i=1;i<lines.length;i++){
+    var cols=parseCsvLine(lines[i]);
+    if(cols.length<2)continue;
+    function col(name){return(cols[idx[name]]||'').trim();}
+    var card={
+      id: col('ID') ? Number(col('ID')) : Date.now()+i,
+      img: null,
+      name:    col('氏名'),
+      company: col('会社名'),
+      dept:    col('部署'),
+      title:   col('役職'),
+      email:   col('メール'),
+      phone:   col('電話'),
+      mobile:  col('携帯'),
+      fax:     col('FAX'),
+      addr:    col('住所'),
+      web:     col('Web'),
+      tag:     col('タグ'),
+      memo:    col('メモ'),
+      rawText: '',
+      created: col('登録日') ? col('登録日')+'T00:00:00.000Z' : new Date().toISOString(),
+      updated: col('更新日') ? col('更新日')+'T00:00:00.000Z' : undefined
+    };
+    // 最低1フィールドある行のみ取り込む
+    if(card.name||card.company||card.email||card.phone){
+      result.push(card);
+    }
+  }
+  return result;
+}
+
+// CSV1行パース（ダブルクォート内のカンマ対応）
+function parseCsvLine(line){
+  var result=[],cur='',inQ=false;
+  for(var i=0;i<line.length;i++){
+    var ch=line[i];
+    if(ch==='"'){
+      if(inQ&&line[i+1]==='"'){cur+='"';i++;}
+      else{inQ=!inQ;}
+    }else if(ch===','&&!inQ){result.push(cur);cur='';}
+    else{cur+=ch;}
+  }
+  result.push(cur);
+  return result;
+}
+
+function doImport(mode){
+  if(!pendingImportCards.length)return;
+  if(mode==='replace'){
+    // 全置換
+    cards=pendingImportCards.slice();
+  }else{
+    // 追加（IDが重複する場合はスキップ）
+    var existIds=new Set(cards.map(function(c){return String(c.id);}));
+    var added=0;
+    pendingImportCards.forEach(function(c){
+      if(!existIds.has(String(c.id))){cards.push(c);added++;}
+    });
+    if(!added){showMsg('インポートするデータはすべて既に登録済みでした。','warn');pendingImportCards=[];return;}
+  }
+  try{saveCards();}catch(e){showMsg('インポート保存失敗: '+e.message,'err');return;}
+  var modeLabel=mode==='replace'?'置き換え':'追加';
+  renderList();
+  openSaveDialog('CSVインポート完了（'+modeLabel+'）\n登録件数：'+cards.length+'件',null);
+  pendingImportCards=[];
+}
+
+// 名刺詳細
+function openDetail(id){
+  var c=cards.find(function(c){return String(c.id)===String(id);});if(!c)return;
+  detailId=id;
+  var dImg=document.getElementById('detailImg');if(c.img){dImg.src=c.img;dImg.style.display='block';}else{dImg.style.display='none';}
+  document.getElementById('detailTitle').textContent=c.name||c.company||'名刺詳細';
+  var grid=document.getElementById('detailGrid');grid.innerHTML='';
+  var fields=[{label:'氏名',val:c.name,icon:'fa-user',full:false},{label:'会社名',val:c.company,icon:'fa-building',full:false},{label:'部署',val:c.dept,icon:'fa-sitemap',full:false},{label:'役職',val:c.title,icon:'fa-id-badge',full:false},{label:'メール',val:c.email,icon:'fa-envelope',link:'mailto:'+c.email,full:false},{label:'電話',val:c.phone,icon:'fa-phone',link:'tel:'+c.phone,full:false},{label:'携帯',val:c.mobile,icon:'fa-mobile-screen',link:'tel:'+c.mobile,full:false},{label:'FAX',val:c.fax,icon:'fa-fax',full:false},{label:'住所',val:c.addr,icon:'fa-location-dot',full:true},{label:'ウェブサイト',val:c.web,icon:'fa-globe',link:c.web,full:false},{label:'タグ',val:c.tag,icon:'fa-tags',full:false},{label:'メモ',val:c.memo,icon:'fa-note-sticky',full:true}];
+  fields.forEach(function(f){
+    if(!f.val)return;
+    var div=document.createElement('div');div.className='flex flex-col gap-1'+(f.full?' col-span-2':'');
+    var valHtml=f.link&&f.val?'<a href="'+esc(f.link)+'" class="text-brand-500 hover:underline break-all">'+esc(f.val)+'</a>':'<span class="break-all">'+esc(f.val)+'</span>';
+    div.innerHTML='<span class="text-xs font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid '+f.icon+' mr-1"></i>'+f.label+'</span><div class="text-sm text-slate-700 dark:text-slate-200">'+valHtml+'</div>';
+    grid.appendChild(div);
+  });
+  var ocrWrap=document.getElementById('detailOcrWrap');if(c.rawText){document.getElementById('detailOcr').textContent=c.rawText;ocrWrap.classList.remove('hidden');}else{ocrWrap.classList.add('hidden');}
+  var meta='';if(c.created)meta+='登録日：'+c.created.slice(0,10);if(c.updated)meta+=' ／ 更新日：'+c.updated.slice(0,10);document.getElementById('detailMeta').textContent=meta;
+  var eB=document.getElementById('btnDetailEdit'),dB=document.getElementById('btnDetailDelete');
+  var nE=eB.cloneNode(true),nD=dB.cloneNode(true);eB.parentNode.replaceChild(nE,eB);dB.parentNode.replaceChild(nD,dB);
+  nE.addEventListener('click',function(){closeDetail();openEdit(id);});nD.addEventListener('click',function(){closeDetail();deleteCard(id);});
+  document.getElementById('detailModal').classList.remove('hidden');
+}
+function closeDetail(){document.getElementById('detailModal').classList.add('hidden');detailId=null;}
+</script>
+<script>
+function cardInnerHtml(c){
+  var tags=c.tag?c.tag.split(',').map(function(t){return'<span class="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-semibold px-2 py-0.5 rounded-full">'+esc(t.trim())+'</span>';}).join(''):'';
+  var ih=c.img?'<img class="w-20 h-12 object-cover rounded-lg border border-slate-200 dark:border-slate-600 flex-shrink-0" src="'+c.img+'" alt="名刺"/>':'<div class="w-20 h-12 bg-slate-100 dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600 flex-shrink-0 flex items-center justify-center text-2xl">💼</div>';
+  return ih+
+    '<div class="flex-1 min-w-0">'+
+      '<div class="font-bold text-slate-800 dark:text-white truncate">'+(esc(c.name)||'（氏名なし）')+'</div>'+
+      '<div class="text-sm text-slate-500 dark:text-slate-400 truncate mb-1.5">'+esc(c.company)+(c.dept?' / '+esc(c.dept):'')+'</div>'+
+      '<div class="flex gap-2 flex-wrap items-center text-xs text-slate-400">'+
+        (c.email?'<span><i class="fa-solid fa-envelope mr-1"></i>'+esc(c.email)+'</span>':'')+
+        (c.phone?'<span><i class="fa-solid fa-phone mr-1"></i>'+esc(c.phone)+'</span>':'')+
+        (c.mobile?'<span><i class="fa-solid fa-mobile-screen mr-1"></i>'+esc(c.mobile)+'</span>':'')+
+        tags+
+      '</div>'+
+    '</div>'+
+    '<div class="flex gap-2 flex-shrink-0">'+
+      '<button class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold px-3 py-2 rounded-xl transition" data-editid="'+c.id+'"><i class="fa-solid fa-pen"></i></button>'+
+      '<button class="bg-red-500 hover:bg-red-600 text-white text-sm font-bold px-3 py-2 rounded-xl transition" data-delid="'+c.id+'"><i class="fa-solid fa-trash"></i></button>'+
+    '</div>';
+}
+function renderFlat(hits){
+  var list=document.getElementById('cardList');list.innerHTML='';
+  hits.forEach(function(c){
+    var d=document.createElement('div');
+    d.className='bg-white dark:bg-slate-800 rounded-2xl p-4 shadow hover:shadow-md transition cursor-pointer flex gap-3 items-start animate__animated animate__fadeIn';
+    d.innerHTML=cardInnerHtml(c);
+    d.addEventListener('click',function(e){if(e.target.closest('[data-editid]')||e.target.closest('[data-delid]'))return;openDetail(c.id);});
+    var editBtn=d.querySelector('[data-editid]');var delBtn=d.querySelector('[data-delid]');
+    if(editBtn)editBtn.addEventListener('click',function(e){e.stopPropagation();openEdit(editBtn.getAttribute('data-editid'));});
+    if(delBtn) delBtn.addEventListener('click',function(e){e.stopPropagation();deleteCard(delBtn.getAttribute('data-delid'));});
+    list.appendChild(d);
+  });
+}
+function renderFolder(hits){
+  var fl=document.getElementById('folderList');fl.innerHTML='';
+  var groups={};
+  hits.forEach(function(c){var k=(c.company&&c.company.trim())||'__none__';if(!groups[k])groups[k]=[];groups[k].push(c);});
+  var sorted=Object.keys(groups).filter(function(k){return k!=='__none__';}).sort(function(a,b){return a.localeCompare(b,'ja');});
+  if(groups['__none__']&&groups['__none__'].length)sorted.push('__none__');
+  sorted.forEach(function(key){
+    var grp=groups[key],dn=key==='__none__'?'（会社名なし）':key;
+    var folder=document.createElement('div');folder.className='bg-white dark:bg-slate-800 rounded-2xl shadow overflow-hidden animate__animated animate__fadeIn';
+    var head=document.createElement('div');head.className='flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition';
+    head.innerHTML='<i class="fa-solid fa-building text-brand-400 text-lg flex-shrink-0"></i><span class="font-bold flex-1 text-slate-800 dark:text-white">'+esc(dn)+'</span><span class="bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-300 text-xs font-bold px-2.5 py-1 rounded-full">'+grp.length+'名</span><i class="fa-solid fa-chevron-right text-slate-400 text-sm folder-arrow transition-transform"></i>';
+    head.addEventListener('click',function(){var body=folder.querySelector('.folder-body'),arr=head.querySelector('.folder-arrow'),isOpen=body.classList.contains('block');body.classList.toggle('hidden',isOpen);body.classList.toggle('block',!isOpen);arr.style.transform=isOpen?'':'rotate(90deg)';});
+    var body=document.createElement('div');body.className='folder-body hidden border-t border-slate-100 dark:border-slate-700';
+    grp.forEach(function(c){
+      var fc=document.createElement('div');fc.className='flex gap-3 items-start px-4 py-3 border-b border-slate-50 dark:border-slate-700 last:border-b-0 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition';
+      fc.innerHTML=cardInnerHtml(c);
+      fc.addEventListener('click',function(e){if(e.target.closest('[data-editid]')||e.target.closest('[data-delid]'))return;openDetail(c.id);});
+      var editBtn=fc.querySelector('[data-editid]');var delBtn=fc.querySelector('[data-delid]');
+      if(editBtn)editBtn.addEventListener('click',function(e){e.stopPropagation();openEdit(editBtn.getAttribute('data-editid'));});
+      if(delBtn) delBtn.addEventListener('click',function(e){e.stopPropagation();deleteCard(delBtn.getAttribute('data-delid'));});
+      body.appendChild(fc);
+    });
+    folder.appendChild(head);folder.appendChild(body);fl.appendChild(folder);
+  });
+}
+function setView(mode){
+  viewMode=mode;
+  var flat=document.getElementById('btnFlat'),fold=document.getElementById('btnFolder');
+  if(mode==='flat'){flat.className='bg-brand-500 text-white border-2 border-brand-500 px-4 py-3 rounded-xl font-bold text-sm transition';fold.className='bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 px-4 py-3 rounded-xl font-bold text-sm transition hover:border-brand-400';}
+  else{fold.className='bg-brand-500 text-white border-2 border-brand-500 px-4 py-3 rounded-xl font-bold text-sm transition';flat.className='bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 px-4 py-3 rounded-xl font-bold text-sm transition hover:border-brand-400';}
+  renderList();
+}
+function renderList(){
+  var q=(document.getElementById('searchInput').value||'').toLowerCase();
+  var empty=document.getElementById('emptyMsg');
+  var hits=cards.filter(function(c){if(!q)return true;return(c.name||'').toLowerCase().includes(q)||(c.company||'').toLowerCase().includes(q)||(c.email||'').toLowerCase().includes(q)||(c.phone||'').includes(q)||(c.tag||'').toLowerCase().includes(q)||(c.memo||'').toLowerCase().includes(q);});
+  empty.classList.toggle('hidden',hits.length>0);
+  if(viewMode==='flat'){document.getElementById('cardList').classList.remove('hidden');document.getElementById('folderList').classList.add('hidden');renderFlat(hits);}
+  else{document.getElementById('cardList').classList.add('hidden');document.getElementById('folderList').classList.remove('hidden');renderFolder(hits);}
+}
+function deleteCard(id){
+  var c=cards.find(function(c){return String(c.id)===String(id);});
+  var label=c?(c.name||c.company||'この名刺'):'この名刺';
+  openConfirmDialog('「'+label+'」を削除しますか？\nこの操作は元に戻せません。',function(){
+    cards=cards.filter(function(c){return String(c.id)!==String(id);});saveCards();renderList();
+    openDeletedDialog('「'+label+'」を削除しました。\n残り件数：'+cards.length+'件');
+  });
+}
+function openEdit(id){
+  var c=cards.find(function(c){return String(c.id)===String(id);});if(!c)return;
+  editId=id;
+  var map={m_name:c.name,m_company:c.company,m_dept:c.dept,m_title:c.title,m_email:c.email,m_phone:c.phone,m_mobile:c.mobile,m_fax:c.fax,m_addr:c.addr,m_web:c.web,m_tag:c.tag,m_memo:c.memo};
+  Object.keys(map).forEach(function(fid){sv(fid,map[fid]);});
+  var mi=document.getElementById('m_img');if(c.img){mi.src=c.img;mi.style.display='block';}else{mi.style.display='none';}
+  document.getElementById('editModal').classList.remove('hidden');
+}
+function closeEditModal(){document.getElementById('editModal').classList.add('hidden');editId=null;}
+function saveEdit(){
+  var idx=cards.findIndex(function(c){return String(c.id)===String(editId);});if(idx<0)return;
+  var map={name:'m_name',company:'m_company',dept:'m_dept',title:'m_title',email:'m_email',phone:'m_phone',mobile:'m_mobile',fax:'m_fax',addr:'m_addr',web:'m_web',tag:'m_tag',memo:'m_memo'};
+  Object.keys(map).forEach(function(key){var el=document.getElementById(map[key]);if(el)cards[idx][key]=el.value.trim();});
+  cards[idx].updated=new Date().toISOString();
+  try{saveCards();}catch(e){showMsg('更新失敗','err');return;}
+  var label=cards[idx].name||cards[idx].company||'名刺';
+  closeEditModal();renderList();openEditDialog('「'+label+'」を更新しました。');
+}
+</script>
+<script>
+function levenshtein(a,b){a=(a||'').toLowerCase();b=(b||'').toLowerCase();if(a===b)return 0;if(!a.length)return b.length;if(!b.length)return a.length;var m=[];for(var i=0;i<=b.length;i++)m[i]=[i];for(var j=0;j<=a.length;j++)m[0][j]=j;for(var i=1;i<=b.length;i++){for(var j=1;j<=a.length;j++){m[i][j]=b[i-1]===a[j-1]?m[i-1][j-1]:Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+1);}}return m[b.length][a.length];}
+function similarity(a,b){a=(a||'').trim();b=(b||'').trim();if(!a&&!b)return 1;if(!a||!b)return 0;var ml=Math.max(a.length,b.length);return(ml-levenshtein(a,b))/ml;}
+function cardSimilarity(c1,c2){return similarity(c1.name,c2.name)*0.35+similarity(c1.company,c2.company)*0.25+similarity(c1.email,c2.email)*0.25+similarity((c1.phone||c1.mobile||'').replace(/[\-\s]/g,''),(c2.phone||c2.mobile||'').replace(/[\-\s]/g,''))*0.15;}
+function runDupCheck(){
+  var pairs=[];
+  for(var i=0;i<cards.length;i++){for(var j=i+1;j<cards.length;j++){if(!cards[i].name&&!cards[i].company&&!cards[j].name&&!cards[j].company)continue;var sc=cardSimilarity(cards[i],cards[j]);if(sc>=0.75)pairs.push({c1:cards[i],c2:cards[j],score:sc});}}
+  pairs.sort(function(a,b){return b.score-a.score;});
+  var panel=document.getElementById('dupPanel'),list=document.getElementById('dupList');list.innerHTML='';
+  if(!pairs.length){showMsg('✅ 重複の可能性がある名刺は見つかりませんでした。','ok');panel.classList.add('hidden');return;}
+  pairs.forEach(function(pair){
+    var c1=pair.c1,c2=pair.c2,pct=Math.round(pair.score*100);
+    var div=document.createElement('div');div.className='bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl p-3';
+    div.innerHTML='<div class="text-xs font-bold text-amber-700 dark:text-amber-400 mb-2"><i class="fa-solid fa-clone mr-1"></i>類似度 '+pct+'%</div>'+
+      '<div class="flex gap-3 flex-wrap">'+
+        '<div class="flex-1 min-w-32 bg-white dark:bg-slate-800 rounded-xl p-3 text-sm border border-slate-200 dark:border-slate-600"><div class="font-bold text-slate-800 dark:text-white mb-1">'+(esc(c1.name)||'（氏名なし）')+'</div><div class="text-slate-500 text-xs mb-2">'+(esc(c1.company)||'')+'</div><div class="flex gap-2"><button class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition" data-detailid="'+c1.id+'"><i class="fa-solid fa-eye mr-1"></i>詳細</button><button class="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition" data-delid="'+c1.id+'"><i class="fa-solid fa-trash mr-1"></i>削除</button></div></div>'+
+        '<div class="flex items-center text-slate-400 text-lg flex-shrink-0">≈</div>'+
+        '<div class="flex-1 min-w-32 bg-white dark:bg-slate-800 rounded-xl p-3 text-sm border border-slate-200 dark:border-slate-600"><div class="font-bold text-slate-800 dark:text-white mb-1">'+(esc(c2.name)||'（氏名なし）')+'</div><div class="text-slate-500 text-xs mb-2">'+(esc(c2.company)||'')+'</div><div class="flex gap-2"><button class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition" data-detailid="'+c2.id+'"><i class="fa-solid fa-eye mr-1"></i>詳細</button><button class="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition" data-delid="'+c2.id+'"><i class="fa-solid fa-trash"></i>削除</button></div></div>'+
+      '</div>';
+    div.querySelectorAll('[data-detailid]').forEach(function(b){b.addEventListener('click',function(){openDetail(b.getAttribute('data-detailid'));});});
+    div.querySelectorAll('[data-delid]').forEach(function(b){b.addEventListener('click',function(){deleteCard(b.getAttribute('data-delid'));});});
+    list.appendChild(div);
+  });
+  panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderStats(){
+  var now=new Date(),today=now.toISOString().slice(0,10),wago=new Date(now.getTime()-7*24*60*60*1000).toISOString();
+  document.getElementById('st_total').textContent=cards.length;
+  document.getElementById('st_today').textContent=cards.filter(function(c){return c.created&&c.created.slice(0,10)===today;}).length;
+  document.getElementById('st_week').textContent=cards.filter(function(c){return c.created&&c.created>=wago;}).length;
+  document.getElementById('st_company').textContent=new Set(cards.map(function(c){return c.company;}).filter(Boolean)).size;
+  var tm={};cards.forEach(function(c){if(!c.tag)return;c.tag.split(',').forEach(function(t){var k=t.trim();if(k)tm[k]=(tm[k]||0)+1;});});
+  var tl=document.getElementById('tagList');tl.innerHTML='';
+  var entries=Object.keys(tm).map(function(k){return[k,tm[k]];}).sort(function(a,b){return b[1]-a[1];});
+  if(!entries.length){tl.innerHTML='<span class="text-slate-400 text-sm">タグがまだありません</span>';return;}
+  var max=entries[0][1];
+  entries.forEach(function(pair){
+    var tag=pair[0],count=pair[1],sz=Math.round((0.85+(count/max)*0.65)*100)/100;
+    var sp=document.createElement('span');sp.className='inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-bold px-3 py-1.5 rounded-full cursor-default';sp.style.fontSize=sz+'rem';
+    sp.innerHTML=esc(tag)+'<span class="bg-blue-200 dark:bg-blue-800 rounded-full px-1.5 py-0.5 text-xs">'+count+'</span>';
+    tl.appendChild(sp);
+  });
+}
+</script>
+<script>
+function initApp(){
+  initTheme();loadCards();updateBadge();updateDL();renderList();
+  var firstBn=document.querySelector('.bnBtn[data-tab="upload"]');
+  if(firstBn){firstBn.classList.remove('text-slate-400','dark:text-slate-500');firstBn.classList.add('text-brand-500');}
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  initTheme();
+  initLoginScreen();
+
+  if(isLoggedIn()&&localStorage.getItem(AUTH_KEY)){
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    initApp();
+  }
+
+  document.getElementById('loginBtn').addEventListener('click',handleLogin);
+  document.getElementById('loginPw').addEventListener('keydown',function(e){if(e.key==='Enter')handleLogin();});
+  document.getElementById('loginPwConfirm').addEventListener('keydown',function(e){if(e.key==='Enter')handleLogin();});
+
+  document.getElementById('themeBtn').addEventListener('click',toggleTheme);
+  document.getElementById('logoutBtn').addEventListener('click',handleLogout);
+
+  document.getElementById('bottomNav').addEventListener('click',function(e){
+    var btn=e.target.closest('.bnBtn');if(btn)showTab(btn.getAttribute('data-tab'));
+  });
+
+  initDropzone();
+  initFieldBtns();
+  initCsvImport(); // ★ CSVインポート初期化
+
+  document.getElementById('btnRotL').addEventListener('click',rotateLeft);
+  document.getElementById('btnRotR').addEventListener('click',rotateRight);
+  document.getElementById('btnOcr').addEventListener('click',runOcr);
+  document.getElementById('btnSave').addEventListener('click',saveCard);
+  document.getElementById('btnReset').addEventListener('click',resetUpload);
+  document.getElementById('searchInput').addEventListener('input',renderList);
+  document.getElementById('btnFlat').addEventListener('click',function(){setView('flat');});
+  document.getElementById('btnFolder').addEventListener('click',function(){setView('folder');});
+  document.getElementById('btnCsv').addEventListener('click',exportCSV); // ★ CSV出力
+  document.getElementById('btnDupCheck').addEventListener('click',runDupCheck);
+  document.getElementById('btnCloseDup').addEventListener('click',function(){document.getElementById('dupPanel').classList.add('hidden');});
+
+  document.getElementById('btnCloseEdit').addEventListener('click',closeEditModal);
+  document.getElementById('btnCancelEdit').addEventListener('click',closeEditModal);
+  document.getElementById('btnSaveEdit').addEventListener('click',saveEdit);
+  document.getElementById('btnCloseDetail').addEventListener('click',closeDetail);
+  document.getElementById('detailModal').addEventListener('click',function(e){if(e.target===document.getElementById('detailModal'))closeDetail();});
+});
+</script>
+</body>
+</html>
